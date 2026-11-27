@@ -2,22 +2,26 @@
 
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { RoundedBox, Html, Float, ContactShadows } from '@react-three/drei';
+import { RoundedBox, Html, Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { Screen } from './Screens';
+import { useInView } from '@/lib/hooks';
 
-/* Phone body: 1.5 x 3.1 units. Screen HTML is 260 x 550 px.
-   In drei <Html transform>, 1px ≈ distanceFactor / 400 units, so 2.1 → 260px ≈ 1.36u. */
-function Phone3D({ id, color, ...props }: { id: string; color: string } & any) {
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const easeOutBack = (x: number) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+/* Phone body 1.5 x 3.1 units. Screen HTML is 260 x 550 px.
+   drei <Html transform>: 1px ≈ distanceFactor / 400 units → 2.1 gives 260px ≈ 1.36u */
+function Phone3D({ id, color }: { id: string; color: string }) {
   return (
-    <group {...props}>
-      <RoundedBox args={[1.5, 3.1, 0.16]} radius={0.2} smoothness={8}>
-        <meshPhysicalMaterial color="#111114" metalness={0.7} roughness={0.25} clearcoat={1} clearcoatRoughness={0.15} />
+    <group>
+      <RoundedBox args={[1.5, 3.1, 0.16]} radius={0.2} smoothness={4}>
+        <meshStandardMaterial color="#111114" metalness={0.6} roughness={0.3} />
       </RoundedBox>
-      {/* coloured rim glow */}
       <mesh position={[0, 0, -0.09]}>
-        <planeGeometry args={[1.56, 3.16]} />
-        <meshBasicMaterial color={color} transparent opacity={0.35} />
+        <planeGeometry args={[1.58, 3.18]} />
+        <meshBasicMaterial color={color} transparent opacity={0.45} />
       </mesh>
       <Html transform distanceFactor={2.1} position={[0, 0, 0.085]} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
         <div className="scr3d"><Screen id={id} /></div>
@@ -26,39 +30,93 @@ function Phone3D({ id, color, ...props }: { id: string; color: string } & any) {
   );
 }
 
-function Rig() {
-  const g = useRef<THREE.Group>(null!);
-  useFrame((state, dt) => {
-    const { x, y } = state.pointer;
-    const sy = typeof window !== 'undefined' ? Math.min(window.scrollY / 900, 1) : 0;
-    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, x * 0.35, 4, dt);
-    g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -y * 0.2 + sy * 0.4, 4, dt);
-    g.current.position.y = THREE.MathUtils.damp(g.current.position.y, sy * 1.2, 4, dt);
+/* the "F" mark that shatters at the start, then the phones pop out of it */
+function IntroF({ t0 }: { t0: React.MutableRefObject<number> }) {
+  const parts = useRef<THREE.Group>(null!);
+  const bars: [number, number, number, number][] = [
+    [-0.35, 0, 0.36, 2.4],   // stem
+    [0.35, 1.02, 1.1, 0.36], // top bar
+    [0.2, 0.1, 0.8, 0.34],   // middle bar
+  ];
+  const dirs = [[-3, -1, 2], [3, 2, 1], [2.5, -2, 2]];
+  useFrame((s) => {
+    const t = s.clock.elapsedTime - t0.current;
+    const p = easeInOut(clamp((t - 0.35) / 0.9));
+    parts.current.visible = p < 1;
+    parts.current.children.forEach((c, i) => {
+      const d = dirs[i];
+      c.position.set(bars[i][0] + d[0] * p, bars[i][1] + d[1] * p, d[2] * p);
+      c.rotation.set(p * 3 * (i + 1), p * 2, p * 4);
+      c.scale.setScalar(Math.max(0.001, 1 - p));
+    });
+    parts.current.rotation.y = Math.sin(t * 2) * 0.15 * (1 - p);
   });
   return (
-    <group ref={g}>
-      <Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}>
-        <Phone3D id="unpass" color="#2f6bff" position={[-1.85, -0.25, -0.6]} rotation={[0, 0.42, 0.06]} />
-      </Float>
-      <Float speed={1.8} rotationIntensity={0.1} floatIntensity={0.6}>
-        <Phone3D id="jyotara" color="#9b6bff" position={[0, 0.1, 0.4]} rotation={[0, -0.05, 0]} />
-      </Float>
-      <Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.5}>
-        <Phone3D id="calcx" color="#ff8a00" position={[1.85, -0.15, -0.6]} rotation={[0, -0.42, -0.06]} />
-      </Float>
+    <group ref={parts}>
+      {bars.map(([x, y, w, h], i) => (
+        <mesh key={i} position={[x, y, 0]}>
+          <boxGeometry args={[w, h, 0.4]} />
+          <meshStandardMaterial color="#ff4f1f" roughness={0.35} metalness={0.2} />
+        </mesh>
+      ))}
     </group>
   );
 }
 
-export default function Scene() {
+function Rig() {
+  const g = useRef<THREE.Group>(null!);
+  const L = useRef<THREE.Group>(null!), C = useRef<THREE.Group>(null!), R = useRef<THREE.Group>(null!);
+  const t0 = useRef(-1);
+  useFrame((state, dt) => {
+    if (t0.current < 0) t0.current = state.clock.elapsedTime;
+    const t = state.clock.elapsedTime - t0.current;
+    const pop = (d: number) => Math.max(0.001, easeOutBack(clamp((t - d) / 0.8)));
+    const sy = clamp(window.scrollY / (window.innerHeight * 0.9)); // scroll story 0 → 1
+    const { x, y } = state.pointer;
+
+    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, x * 0.3, 4, dt);
+    g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -y * 0.15, 4, dt);
+
+    // fan out + tilt as you scroll
+    L.current.position.set(-1.75 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
+    L.current.rotation.set(sy * 0.3, 0.42 + sy * 0.7, 0.06 + sy * 0.25);
+    R.current.position.set(1.75 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
+    R.current.rotation.set(sy * 0.3, -0.42 - sy * 0.7, -0.06 - sy * 0.25);
+    C.current.position.set(0, 0.1 + sy * 1.2, 0.4 + sy * 1.6);
+    C.current.rotation.set(-sy * 0.5, sy * Math.PI * 0.35, 0);
+
+    L.current.scale.setScalar(pop(1.0));
+    C.current.scale.setScalar(pop(0.85));
+    R.current.scale.setScalar(pop(1.15));
+  });
   return (
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7.2], fov: 36 }} gl={{ antialias: true, alpha: true }}>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[4, 5, 6]} intensity={2.2} />
-      <pointLight position={[-5, -2, 3]} intensity={30} color="#ff4f1f" />
-      <pointLight position={[5, 2, 2]} intensity={25} color="#7c5cff" />
-      <Rig />
-      <ContactShadows position={[0, -2.1, 0]} opacity={0.35} scale={10} blur={2.6} far={4} />
-    </Canvas>
+    <>
+      <IntroF t0={t0} />
+      <group ref={g}>
+        <group ref={L}><Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="unpass" color="#2f6bff" /></Float></group>
+        <group ref={C}><Float speed={1.8} rotationIntensity={0.1} floatIntensity={0.6}><Phone3D id="jyotara" color="#9b6bff" /></Float></group>
+        <group ref={R}><Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="rugguard" color="#f5c518" /></Float></group>
+      </group>
+    </>
+  );
+}
+
+export default function Scene() {
+  const { ref, inView } = useInView<HTMLDivElement>('0px');
+  return (
+    <div ref={ref} style={{ width: '100%', height: '100%' }}>
+      <Canvas
+        frameloop={inView ? 'always' : 'never'}
+        dpr={[1, 1.5]}
+        camera={{ position: [0, 0, 8.2], fov: 36 }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+      >
+        <ambientLight intensity={0.7} />
+        <directionalLight position={[4, 5, 6]} intensity={2.2} />
+        <pointLight position={[-5, -2, 3]} intensity={30} color="#ff4f1f" />
+        <pointLight position={[5, 2, 2]} intensity={25} color="#7c5cff" />
+        <Rig />
+      </Canvas>
+    </div>
   );
 }

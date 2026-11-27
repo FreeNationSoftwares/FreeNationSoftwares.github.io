@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useDragControls } from 'framer-motion';
 import { projects, statusLabel, type Project } from '@/lib/projects';
 import { Phone } from './Screens';
+import { Split } from './Chrome';
+import { playSound } from '@/lib/hooks';
 
 type Win = { id: string; z: number; x: number; y: number };
 
@@ -50,11 +52,10 @@ function Window({ p, w, onFocus, onClose, bounds, mobile }: {
             </div>
           )}
           <div className="tags">{p.stack.map((s) => <span key={s}>{s}</span>)}</div>
-          {p.links.length > 0 && (
-            <div className="win-links">
-              {p.links.map((l) => (<a key={l.href} href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>))}
-            </div>
-          )}
+          <div className="win-links">
+            <a href={`/work/${p.id}/`}>Case study →</a>
+            {p.links.map((l) => (<a key={l.href} href={l.href} target="_blank" rel="noopener">{l.label} ↗</a>))}
+          </div>
         </div>
       </div>
     </motion.div>
@@ -66,8 +67,8 @@ export default function Desktop() {
   const zTop = useRef(10);
   const [mobile, setMobile] = useState(false);
   const [wins, setWins] = useState<Win[]>([
-    { id: 'unpass', z: 2, x: 150, y: 40 },
-    { id: 'autoforward', z: 3, x: 560, y: 150 },
+    { id: 'unpass', z: 2, x: 230, y: 40 },
+    { id: 'autoforward', z: 3, x: 620, y: 150 },
   ]);
 
   useEffect(() => {
@@ -78,23 +79,24 @@ export default function Desktop() {
   }, []);
 
   const open = (id: string) => {
+    playSound('open');
     zTop.current += 1;
     setWins((ws) => {
       if (ws.find((w) => w.id === id)) return ws.map((w) => (w.id === id ? { ...w, z: zTop.current } : w));
       const n = ws.length;
       const maxX = Math.max(20, (desk.current?.clientWidth ?? 1000) - 600);
-      return [...ws, { id, z: zTop.current, x: Math.min(140 + n * 60, maxX), y: 30 + (n % 4) * 50 }];
+      return [...ws, { id, z: zTop.current, x: Math.min(230 + n * 60, maxX), y: 30 + (n % 4) * 50 }];
     });
   };
   const focus = (id: string) => { zTop.current += 1; setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z: zTop.current } : w))); };
-  const close = (id: string) => setWins((ws) => ws.filter((w) => w.id !== id));
+  const close = (id: string) => playSound('close') ?? setWins((ws) => ws.filter((w) => w.id !== id));
 
   return (
     <section id="desktop" className="desk-sec">
       <div className="wrap">
         <div className="sec-head reveal">
           <p className="eyebrow">(02) — The Desktop</p>
-          <h2 className="display">Open a <em>project.</em></h2>
+          <h2 className="display wipe"><Split text="Open a " /><em><Split text="project." /></em></h2>
           <p className="lead">This is a tiny operating system. Click an icon, drag the windows around and poke at the apps.</p>
         </div>
       </div>

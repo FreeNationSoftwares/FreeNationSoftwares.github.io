@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
 import { projects, statusLabel, EMAIL, GITHUB } from '@/lib/projects';
 import { Phone } from './Screens';
+import { Split } from './Chrome';
+import { playSound } from '@/lib/hooks';
 
 /* ---------- Work index (editorial list + floating preview) ---------- */
 export function WorkIndex() {
@@ -15,22 +17,20 @@ export function WorkIndex() {
       <div className="wrap">
         <div className="sec-head reveal">
           <p className="eyebrow">(01) — Selected Work</p>
-          <h2 className="display">Shipped, <em>not</em> mocked.</h2>
+          <h2 className="display wipe"><Split text="Shipped, " /><em><Split text="not" /></em><Split text=" mocked." /></h2>
         </div>
         <div className="w-list">
           {projects.map((p, i) => {
-            const href = p.links[0]?.href;
-            const Row: any = href ? 'a' : 'div';
             return (
-              <Row key={p.id} className="w-row" {...(href ? { href, target: '_blank', rel: 'noopener' } : {})}
+              <a key={p.id} className="w-row" href={`/work/${p.id}/`}
                 onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)} style={{ ['--ac' as any]: p.accent }}>
                 <span className="w-n mono">{String(i + 1).padStart(2, '0')}</span>
                 <span className="w-name">{p.name}</span>
                 <span className="w-kind">{p.kind}</span>
                 <span className="w-plat mono">{p.plat}</span>
                 <span className={`pill pill-${p.status}`}>{statusLabel[p.status]}</span>
-                <span className="w-arr">{href ? '↗' : '→'}</span>
-              </Row>
+                <span className="w-arr">→</span>
+              </a>
             );
           })}
         </div>
@@ -63,8 +63,8 @@ export function Services() {
     <section id="services" className="svc-sec">
       <div className="wrap">
         <div className="sec-head reveal">
-          <p className="eyebrow">(03) — Services</p>
-          <h2 className="display">One studio.<br /><em>Whole</em> product.</h2>
+          <p className="eyebrow">(05) — Services</p>
+          <h2 className="display wipe"><Split text="One studio." /><br /><em><Split text="Whole" /></em><Split text=" product." /></h2>
           <p className="lead">There are no hand-offs between five freelancers. Design, code, deployment and store launch all happen under one roof.</p>
         </div>
         <div className="svc-grid">
@@ -78,7 +78,7 @@ export function Services() {
           ))}
         </div>
         <div className="stats reveal">
-          <div><b className="serif"><span className="svc-n">7</span>+</b><span>products built</span></div>
+          <div><b className="serif"><span className="svc-n">8</span>+</b><span>products built</span></div>
           <div><b className="serif"><span className="svc-n">178</span></b><span>countries reached</span></div>
           <div><b className="serif">24/7</b><span>bots running live</span></div>
           <div><b className="serif">100%</b><span>source code yours</span></div>
@@ -111,8 +111,8 @@ export function Quote() {
     <section id="quote" className="quote-sec">
       <div className="wrap">
         <div className="sec-head reveal">
-          <p className="eyebrow">(04) — Quote.app</p>
-          <h2 className="display">Price it in <em>30 seconds.</em></h2>
+          <p className="eyebrow">(06) — Quote.app</p>
+          <h2 className="display wipe"><Split text="Price it in " /><em><Split text="30 seconds." /></em></h2>
         </div>
         <div className="qwin reveal">
           <div className="win-bar"><div className="win-dots"><button aria-label="" /><i /><i /></div><span>quote.app</span><em /></div>
@@ -120,11 +120,11 @@ export function Quote() {
             <div className="q-l">
               <h4 className="mono">1 / WHAT ARE WE BUILDING?</h4>
               <div className="opts">
-                {TYPES.map(([e, n], i) => (<button key={n} className={`opt ${type === i ? 'on' : ''}`} onClick={() => setType(i)}>{e} {n}</button>))}
+                {TYPES.map(([e, n], i) => (<button key={n} className={`opt ${type === i ? 'on' : ''}`} onClick={() => { setType(i); playSound('click'); }}>{e} {n}</button>))}
               </div>
               <h4 className="mono">2 / FEATURES</h4>
               <div className="opts">
-                {FEATS.map(([n]) => (<button key={n} className={`opt ${feats.includes(n) ? 'on' : ''}`} onClick={() => tog(n)}>{n}</button>))}
+                {FEATS.map(([n]) => (<button key={n} className={`opt ${feats.includes(n) ? 'on' : ''}`} onClick={() => { tog(n); playSound('click'); }}>{n}</button>))}
               </div>
               <h4 className="mono">3 / TIMELINE</h4>
               <div className="opts">

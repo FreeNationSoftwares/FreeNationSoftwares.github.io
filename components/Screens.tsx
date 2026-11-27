@@ -70,17 +70,38 @@ function Jyotara() {
   );
 }
 
-function CalcX() {
-  const keys = ['C', '±', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '.', '='];
+function Sillage() {
   return (
-    <div className="sc sc-calc">
+    <div className="sc sc-sil">
       <Status dark />
-      <div className="sc-disp"><small>1,284 × 3</small><b>3,852</b></div>
-      <div className="sc-keys">
-        {keys.map((k) => (
-          <span key={k} className={`${'÷×−+='.includes(k) ? 'op' : ''} ${'C±%'.includes(k) ? 'fn' : ''} ${k === '0' ? 'z' : ''}`}>{k}</span>
-        ))}
+      <div className="sl-nav"><span>☰</span><b>SILLAGE</b><span>👜</span></div>
+      <div className="sl-bottle"><i className="cap" /><i className="neck" /><i className="body"><em>S</em></i></div>
+      <small className="sl-col">NOIR COLLECTION</small>
+      <h4>Wear the moment.</h4>
+      <div className="sl-notes">
+        <div><small>TOP</small><span>Bergamot</span></div>
+        <div><small>HEART</small><span>Rose</span></div>
+        <div><small>BASE</small><span>Oud</span></div>
       </div>
+      <div className="sl-buy"><span>50 ml · Eau de Parfum</span><b>Add to bag</b></div>
+    </div>
+  );
+}
+
+function Dewra() {
+  return (
+    <div className="sc sc-dew">
+      <Status />
+      <div className="dw-nav"><b>dewra</b><span>🛒 1</span></div>
+      <div className="dw-ban">✦ Use code GLOW10 for 10% off</div>
+      <div className="dw-hero">
+        <div className="dw-tube"><i /><span>GLOW<br />FIZZ</span></div>
+        <div className="dw-tab" />
+      </div>
+      <b className="dw-t">Glow Fizz · Glutathione</b>
+      <small className="dw-s">Effervescent tablets · 30 days</small>
+      <div className="dw-chips"><span>Vitamin C</span><span>Orange</span><span>Daily</span></div>
+      <div className="dw-btn">Add to cart →</div>
     </div>
   );
 }
@@ -129,7 +150,7 @@ function RugGuard() {
 function AutoPost() {
   const lines = [
     ['✓', 'fetch headlines', '12'], ['✓', 'rank by impact', 'top 1'], ['✓', 'write post · AI', '0.9s'],
-    ['✓', 'publish → Square', '200'], ['✓', 'publish → X', '200'], ['◷', 'next run', '20:30'],
+    ['✓', 'publish → crypto feed', '200'], ['✓', 'publish → X', '200'], ['◷', 'next run', '20:30'],
   ];
   return (
     <div className="sc sc-term">
@@ -165,7 +186,7 @@ function Shine() {
 }
 
 const map: Record<string, () => React.JSX.Element> = {
-  unpass: Unpass, jyotara: Jyotara, calcx: CalcX, autoforward: AutoForward,
+  unpass: Unpass, jyotara: Jyotara, sillage: Sillage, dewra: Dewra, autoforward: AutoForward,
   rugguard: RugGuard, autopost: AutoPost, shine: Shine,
 };
 
