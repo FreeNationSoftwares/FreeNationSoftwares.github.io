@@ -102,7 +102,7 @@ function Rig() {
 }
 
 export default function Scene() {
-  const { ref, inView } = useInView<HTMLDivElement>('0px');
+  const { ref, inView } = useInView<HTMLDivElement>('0px', true);
   return (
     <div ref={ref} style={{ width: '100%', height: '100%' }}>
       <Canvas

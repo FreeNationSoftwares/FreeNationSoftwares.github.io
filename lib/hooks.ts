@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 /* true while the element is on (or near) the screen — used to pause 3D canvases */
-export function useInView<T extends HTMLElement>(margin = '150px') {
+export function useInView<T extends HTMLElement>(margin = '150px', initial = false) {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(initial);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
