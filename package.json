@@ -8,6 +8,9 @@
     "start": "npx serve out"
   },
   "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
     "@react-three/drei": "^10.0.6",
     "@react-three/fiber": "^9.1.2",
     "framer-motion": "^12.9.0",

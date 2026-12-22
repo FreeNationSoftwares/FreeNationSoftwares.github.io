@@ -10,7 +10,7 @@ import { useLowPower } from '@/lib/hooks';
 
 const Scene = dynamic(() => import('@/components/Scene'), { ssr: false, loading: () => <div className="scene-load" /> });
 
-const ticker = ['Android Apps', 'Telegram Bots', 'Mini Apps', 'Crypto & Web3', 'Websites', 'AI Automation', 'E-commerce', 'Play Store Launch'];
+const ticker = ['Android Apps', 'Telegram Bots', 'Mini Apps', 'Crypto Payments', 'Web3', 'AR Games', 'Websites', 'AI Automation', 'E-commerce'];
 
 function HeroVisual() {
   const low = useLowPower();
@@ -44,7 +44,7 @@ export default function Home() {
                 <span className="h-line"><span>&amp; web that</span></span>
                 <span className="h-line"><span><em className="o">ship.</em></span></span>
               </h1>
-              <p className="lead hero-fade">FreeNation Softwares designs, builds and launches digital products, from Android apps to Telegram bots and crypto tools. Real users, real revenue, real code.</p>
+              <p className="lead hero-fade">FreeNation Softwares designs, builds and launches digital products, from Android apps and AR games to Telegram bots and crypto payment gateways. Real users, real revenue, real code.</p>
               <div className="hero-cta hero-fade">
                 <a href="#quote" className="btn btn-o">Get an instant estimate</a>
                 <a href="#work" className="btn btn-g">See the work ↓</a>

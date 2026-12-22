@@ -20,14 +20,14 @@ const skills = [
 
 export function CryptoSection() {
   const low = useLowPower();
-  const crypto = projects.filter((p) => p.id === 'rugguard' || p.id === 'autopost');
+  const crypto = ['cryptora', 'rugguard', 'cryptotax', 'autopost'].map((id) => projects.find((p) => p.id === id)!);
   return (
     <section id="crypto" className="crypto-sec">
       <div className="wrap">
         <div className="sec-head reveal">
           <p className="eyebrow">(03) — Crypto & Web3</p>
           <h2 className="display wipe"><Split text="Crypto " /><em><Split text="expert." /></em><br /><Split text="Builder first." /></h2>
-          <p className="lead">I don&apos;t only build for crypto, I live in it. Every crypto product here comes from a real understanding of how markets, tokens and traders actually work.</p>
+          <p className="lead">I don&apos;t only build for crypto, I live in it. Every crypto product here, from a live payment gateway to scam detection and tax tools, comes from a real understanding of how markets, tokens and traders actually work.</p>
         </div>
         <div className="cr-grid">
           <div className="cr-skills">
@@ -39,7 +39,7 @@ export function CryptoSection() {
             ))}
           </div>
           <div className="cr-3d">
-            {low === false ? <CoinsScene /> : <div className="cr-fallback">🪙</div>}
+            {low === false ? <CoinsScene /> : (<div className="css3d"><div className="cc-ring" /><div className="cc-coin">◎</div><div className="cc-coin">◆</div><div className="cc-coin">⬡</div></div>)}
           </div>
         </div>
         <div className="cr-proj">
@@ -79,7 +79,7 @@ export function StoreShowcase() {
         </div>
         <div className="st-grid">
           <Card p={a} />
-          <div className="st-3d">{low === false ? <StoreScene /> : <div className="cr-fallback">🌹 💊</div>}</div>
+          <div className="st-3d">{low === false ? <StoreScene /> : (<div className="css3d"><div className="cs-bottle"><i className="cap" /><i className="neck" /><i className="body">S</i></div><div className="cs-tab" />{[['10px', '10px', '0s'], ['40px', '7px', '.8s'], ['70px', '12px', '1.6s'], ['25px', '6px', '2.2s']].map(([x, sz, d], i) => (<i key={i} className="cs-bub" style={{ ['--x' as any]: x, ['--s' as any]: sz, ['--d' as any]: d }} />))}</div>)}</div>
           <Card p={b} />
         </div>
       </div>

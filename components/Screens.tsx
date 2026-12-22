@@ -185,7 +185,79 @@ function Shine() {
   );
 }
 
+function Cryptora() {
+  return (
+    <div className="sc sc-cra">
+      <Status dark />
+      <div className="ca-h"><b>◆ Cryptora</b><span>Checkout</span></div>
+      <div className="ca-amt"><small>Pay</small><b>25.00 <em>USDT</em></b><span>Order #A1042 · Sample Store</span></div>
+      <div className="ca-net">
+        <span className="on">BEP20</span><span>TRON</span><span>TON</span>
+      </div>
+      <div className="ca-qr">
+        {Array.from({ length: 49 }).map((_, i) => (<i key={i} className={(i * 7 + (i % 5)) % 3 === 0 || [0, 1, 7, 8, 5, 6, 12, 13, 35, 36, 42, 43].includes(i) ? 'f' : ''} />))}
+      </div>
+      <div className="ca-btn">🦊 Open in MetaMask</div>
+      <div className="ca-btn ca-b2">🛡️ Open in Trust Wallet</div>
+      <div className="ca-st"><i />Waiting for payment · 14:52</div>
+    </div>
+  );
+}
+
+function Bouncer() {
+  const balls = ['1', '4', '•', 'W', '6', '2'];
+  return (
+    <div className="sc sc-bnc">
+      <Status dark />
+      <div className="bn-h"><b>Bouncer AI</b><span className="bn-live">● LIVE</span></div>
+      <div className="bn-card">
+        <small>T20 · Final</small>
+        <div className="bn-row"><b>IND</b><strong>184/3</strong><em>(18.2)</em></div>
+        <div className="bn-row dim"><b>AUS</b><strong>Yet to bat</strong></div>
+        <div className="bn-balls">{balls.map((b, i) => (<span key={i} className={b === 'W' ? 'w' : b === '6' || b === '4' ? 'b' : ''}>{b}</span>))}</div>
+      </div>
+      <div className="bn-pred">
+        <small>AI WIN PREDICTOR</small>
+        <div className="bn-bar"><i style={{ width: '68%' }} /></div>
+        <div className="bn-pl"><span>IND 68%</span><span>AUS 32%</span></div>
+      </div>
+      <div className="bn-com"><b>18.2</b> FOUR! Driven through the covers, races away.</div>
+      <div className="bn-nav"><span className="on">Live</span><span>Matches</span><span>Chat</span><span>More</span></div>
+    </div>
+  );
+}
+
+function LaserBlitz() {
+  return (
+    <div className="sc sc-lb">
+      <div className="lb-cam" />
+      <Status dark />
+      <div className="lb-hud"><span>❤ 72</span><b>ZOMBIE MODE</b><span>⚡ 18/30</span></div>
+      <div className="lb-x"><i /><i /><em /></div>
+      <div className="lb-z" />
+      <div className="lb-kill">+100 HEADSHOT</div>
+      <div className="lb-sc"><div><small>SCORE</small><b>2,480</b></div><div><small>WAVE</small><b>7</b></div></div>
+      <div className="lb-fire">FIRE</div>
+    </div>
+  );
+}
+
+function CryptoTax() {
+  const rows = [['₿', 'Bitcoin', '₹4,12,300', '+12.4%'], ['Ξ', 'Ethereum', '₹1,86,750', '+8.1%'], ['◎', 'Solana', '₹54,200', '-2.3%']];
+  return (
+    <div className="sc sc-tax">
+      <Status />
+      <div className="tx-h"><b>Portfolio</b><span>FY 2025-26</span></div>
+      <div className="tx-tot"><small>Total value</small><b>₹6,53,250</b><span>▲ ₹58,410 this year</span></div>
+      <div className="tx-due"><div><small>Estimated tax</small><b>₹17,523</b></div><span>Get report →</span></div>
+      <div className="tx-list">{rows.map(([i, n, v, c]) => (<div key={n}><em>{i}</em><span>{n}</span><b>{v}</b><i className={c.startsWith('-') ? 'dn' : ''}>{c}</i></div>))}</div>
+      <div className="tx-sync">⟳ 3 wallets · 2 exchanges synced</div>
+    </div>
+  );
+}
+
 const map: Record<string, () => React.JSX.Element> = {
+  cryptora: Cryptora, bouncer: Bouncer, laserblitz: LaserBlitz, cryptotax: CryptoTax,
   unpass: Unpass, jyotara: Jyotara, sillage: Sillage, dewra: Dewra, autoforward: AutoForward,
   rugguard: RugGuard, autopost: AutoPost, shine: Shine,
 };

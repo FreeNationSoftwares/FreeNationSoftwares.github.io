@@ -11,7 +11,7 @@ export function Boot() {
   const [lines, setLines] = useState<string[]>([]);
   const [gone, setGone] = useState(false);
   useEffect(() => {
-    const seq = ['FreeNation OS 3.0', 'loading products ........ 8', 'starting bots ........... online', 'status .................. open for work'];
+    const seq = ['FreeNation OS 3.0', 'loading products ........ 12', 'starting bots ........... online', 'status .................. open for work'];
     const t: any[] = [];
     seq.forEach((s, i) => t.push(setTimeout(() => setLines((l) => [...l, s]), 120 + i * 160)));
     t.push(setTimeout(() => setGone(true), 1050));
@@ -32,7 +32,12 @@ export function Boot() {
 export function Split({ text }: { text: string }) {
   return (
     <span className="split" aria-label={text}>
-      {text.split('').map((c, i) => (<span key={i} className="ch" aria-hidden="true">{c === ' ' ? ' ' : c}</span>))}
+      {text.split(/(\s+)/).map((w, wi) =>
+        /^\s+$/.test(w) ? ' ' : (
+          <span key={wi} className="wd" aria-hidden="true">
+            {w.split('').map((c, i) => (<span key={i} className="ch">{c}</span>))}
+          </span>
+        ))}
     </span>
   );
 }

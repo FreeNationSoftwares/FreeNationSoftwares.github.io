@@ -3,7 +3,8 @@ export type Project = {
   name: string;
   kind: string;
   plat: string;
-  status: 'live' | 'test' | 'build';
+  status: 'live' | 'test' | 'build' | 'dev' | 'soon';
+  cat: ('apps' | 'telegram' | 'crypto' | 'web')[];
   year: string;
   accent: string;
   icon: string;
@@ -21,6 +22,7 @@ export const GITHUB = 'https://github.com/FreeNationSoftwares';
 export const projects: Project[] = [
   {
     id: 'unpass',
+    cat: ['apps', 'web'],
     name: 'Unpass',
     kind: 'Privacy-first PDF & photo toolkit',
     plat: 'Web + Android',
@@ -42,7 +44,28 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'cryptora',
+    cat: ['crypto', 'web'],
+    name: 'Cryptora',
+    kind: 'Crypto payment gateway',
+    plat: 'Web (Vercel)',
+    status: 'live',
+    year: '2026',
+    accent: '#00d69b',
+    icon: '💠',
+    desc: 'A merchant crypto payment gateway in the style of NOWPayments and Cryptomus. Merchants get a dashboard, payment links and a hosted checkout that accepts USDT, USDC, BNB and more on BEP20, TRON and TON, with one-tap "open in wallet" buttons.',
+    challenge: 'Merchants who want to accept crypto face high fees and complex setups, and their customers struggle to pay from mobile wallets.',
+    built: ['A merchant dashboard with email and Telegram login', 'Payment links and a hosted checkout page', 'USDT, USDC, BNB and more on BEP20, TRON and TON mainnet', '"Open in wallet" buttons for MetaMask and Trust, plus a WalletConnect QR'],
+    stack: ['Next.js', 'Vercel', 'Web3', 'WalletConnect', 'BEP20 · TRON · TON'],
+    links: [{ label: 'Visit site', href: 'https://cryptora-gateway.vercel.app' }],
+    metric: [
+      { v: '3', l: 'mainnet chains' },
+      { v: 'Live', l: 'real payments' },
+    ],
+  },
+  {
     id: 'autoforward',
+    cat: ['telegram'],
     name: 'AutoForward AI',
     kind: 'Telegram auto-forwarding SaaS',
     plat: 'Telegram bot',
@@ -62,6 +85,7 @@ export const projects: Project[] = [
   },
   {
     id: 'rugguard',
+    cat: ['crypto', 'telegram'],
     name: 'RugGuard',
     kind: 'Crypto scam checker + whale tracker',
     plat: 'Telegram Mini App',
@@ -77,10 +101,11 @@ export const projects: Project[] = [
   },
   {
     id: 'jyotara',
+    cat: ['apps'],
     name: 'Jyotara',
     kind: 'AI astrology & kundli',
     plat: 'Android (Flutter)',
-    status: 'test',
+    status: 'soon',
     year: '2026',
     accent: '#9b6bff',
     icon: '✨',
@@ -95,7 +120,56 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'bouncer',
+    cat: ['apps'],
+    name: 'Bouncer AI',
+    kind: 'Cricket live line app',
+    plat: 'Android (Flutter)',
+    status: 'dev',
+    year: '2026',
+    accent: '#1f7a3a',
+    icon: '🏏',
+    desc: 'A fast cricket live line app with ball-by-ball scores, an AI win predictor, lock-screen match alerts, fan chat and code-built animations for deliveries, shots and wickets. It is designed for millions of users, in every major language.',
+    challenge: 'Popular live line apps are cluttered, slow to update and all offer the same features.',
+    built: ['Ball-by-ball live scores from a Node.js backend', 'A live AI win predictor', 'Match alerts and a lock-screen score', 'Code-built animations for balls, shots and wickets', 'Dark and light themes, multi-language'],
+    stack: ['Flutter', 'Node.js', 'Live data APIs', 'AI', 'AdMob'],
+    links: [],
+  },
+  {
+    id: 'laserblitz',
+    cat: ['apps'],
+    name: 'LaserBlitz AR',
+    kind: 'AR laser tag game',
+    plat: 'Android (Flutter)',
+    status: 'dev',
+    year: '2026',
+    accent: '#ff2d6f',
+    icon: '🎯',
+    desc: 'Real-world laser tag where your phone camera becomes the blaster. You can battle up to 8–10 friends in rooms and parks with no server needed, or play solo against AR zombies and drones. It also has kill-cam clips for Reels, team colours, a battle pass and gun skins.',
+    challenge: 'AR shooting games are fun but limited: they support few players, have no solo mode and produce nothing worth sharing.',
+    built: ['The phone camera works as the blaster', '8–10 players with no server needed', 'A solo AR zombie and drone mode', 'Kill-cam clips ready for Reels', 'A battle pass and gun skins'],
+    stack: ['Flutter', 'AR', 'Multiplayer', 'Game design'],
+    links: [],
+  },
+  {
+    id: 'cryptotax',
+    cat: ['crypto', 'apps'],
+    name: 'Crypto Tax',
+    kind: 'Crypto tax + portfolio tracker',
+    plat: 'Android + Web',
+    status: 'dev',
+    year: '2026',
+    accent: '#5b6cff',
+    icon: '🧾',
+    desc: 'A crypto portfolio tracker with India-first tax reports. Portfolio tracking across wallets and exchanges is free, and users can buy a ready-to-file tax report for each financial year.',
+    challenge: 'Crypto investors in India find the tax rules confusing and spend days building reports by hand.',
+    built: ['Free portfolio tracking', 'India-first crypto tax rules, with global support later', 'A one-click tax report for each financial year', 'An Android app and a web app'],
+    stack: ['Node.js', 'TypeScript', 'PostgreSQL', 'Android', 'Web'],
+    links: [],
+  },
+  {
     id: 'sillage',
+    cat: ['web'],
     name: 'Sillage',
     kind: 'Luxury perfume e-commerce',
     plat: 'Web store',
@@ -111,6 +185,7 @@ export const projects: Project[] = [
   },
   {
     id: 'dewra',
+    cat: ['web'],
     name: 'Dewra',
     kind: 'Glutathione glow-supplement store',
     plat: 'Web store',
@@ -126,6 +201,7 @@ export const projects: Project[] = [
   },
   {
     id: 'autopost',
+    cat: ['crypto'],
     name: 'AutoPost Engine',
     kind: 'AI news-to-post automation',
     plat: 'GitHub Actions',
@@ -141,6 +217,7 @@ export const projects: Project[] = [
   },
   {
     id: 'shine',
+    cat: ['web'],
     name: 'Shine Society',
     kind: 'Booking & lead-gen website',
     plat: 'Web',
@@ -156,4 +233,6 @@ export const projects: Project[] = [
   },
 ];
 
-export const statusLabel = { live: '● LIVE', test: '◐ TESTING', build: '◆ CASE STUDY' } as const;
+export const statusLabel = { live: '● LIVE', test: '◐ TESTING', build: '◆ CASE STUDY', dev: '◌ IN DEVELOPMENT', soon: '◐ LAUNCHING SOON' } as const;
+
+export const cats = [['all', 'All'], ['apps', 'Android apps'], ['telegram', 'Telegram'], ['crypto', 'Crypto & Web3'], ['web', 'Web & stores']] as const;

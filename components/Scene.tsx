@@ -78,9 +78,9 @@ function Rig() {
     g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -y * 0.15, 4, dt);
 
     // fan out + tilt as you scroll
-    L.current.position.set(-1.75 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
+    L.current.position.set(-1.55 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
     L.current.rotation.set(sy * 0.3, 0.42 + sy * 0.7, 0.06 + sy * 0.25);
-    R.current.position.set(1.75 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
+    R.current.position.set(1.55 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
     R.current.rotation.set(sy * 0.3, -0.42 - sy * 0.7, -0.06 - sy * 0.25);
     C.current.position.set(0, 0.1 + sy * 1.2, 0.4 + sy * 1.6);
     C.current.rotation.set(-sy * 0.5, sy * Math.PI * 0.35, 0);
@@ -91,6 +91,8 @@ function Rig() {
   });
   return (
     <>
+      {/* first drei <Html> in a canvas can mount empty — this hidden one absorbs that */}
+      <Html position={[0, 0, -50]} style={{ display: 'none' }}><span /></Html>
       <IntroF t0={t0} />
       <group ref={g}>
         <group ref={L}><Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="unpass" color="#2f6bff" /></Float></group>
@@ -108,7 +110,7 @@ export default function Scene() {
       <Canvas
         frameloop={inView ? 'always' : 'never'}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 8.2], fov: 36 }}
+        camera={{ position: [0, 0, 9], fov: 36 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <ambientLight intensity={0.7} />

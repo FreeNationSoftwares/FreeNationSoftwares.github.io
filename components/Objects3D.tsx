@@ -79,7 +79,7 @@ export function CoinsScene() {
       <Network />
       <Coin pos={[-1.3, 0.9, 0]} speed={1.1} color="#f5a623" glyph="ring" />
       <Coin pos={[1.4, 0.3, 0.6]} speed={-0.9} color="#8a7dff" glyph="diamond" />
-      <Coin pos={[-0.2, -1.2, 1]} speed={1.4} color="#26a17b" glyph="hex" />
+      <Coin pos={[-0.1, -0.8, 1]} speed={1.4} color="#26a17b" glyph="hex" />
     </Wrap>
   );
 }
@@ -90,7 +90,7 @@ function Bottle() {
   useFrame((s) => { ref.current.rotation.y = Math.sin(s.clock.elapsedTime * 0.6) * 0.6; });
   return (
     <Float speed={1.4} floatIntensity={0.8} rotationIntensity={0.2}>
-      <group ref={ref} position={[-1.5, 0, 0]}>
+      <group ref={ref} position={[-0.85, 0.1, 0]} scale={0.8}>
         <RoundedBox args={[1.3, 1.6, 0.7]} radius={0.18} smoothness={4}>
           <meshPhysicalMaterial color="#f7e7c6" transmission={0.9} thickness={0.6} roughness={0.08} ior={1.45} transparent />
         </RoundedBox>
@@ -116,7 +116,7 @@ function Tablet() {
     });
   });
   return (
-    <group position={[1.5, -0.1, 0]}>
+    <group position={[0.95, -0.2, 0]} scale={0.75}>
       <Float speed={1.8} floatIntensity={0.8} rotationIntensity={0.3}>
         <group ref={tab}>
           <mesh><cylinderGeometry args={[0.8, 0.8, 0.26, 48]} /><meshStandardMaterial color="#ffb199" roughness={0.85} /></mesh>

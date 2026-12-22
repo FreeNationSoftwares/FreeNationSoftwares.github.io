@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { projects, statusLabel, EMAIL, GITHUB } from '@/lib/projects';
+import { projects, statusLabel, cats, EMAIL, GITHUB } from '@/lib/projects';
 import { Phone } from './Screens';
 import { Split } from './Chrome';
 import { playSound } from '@/lib/hooks';
@@ -10,6 +10,8 @@ import { playSound } from '@/lib/hooks';
 /* ---------- Work index (editorial list + floating preview) ---------- */
 export function WorkIndex() {
   const [hover, setHover] = useState<string | null>(null);
+  const [cat, setCat] = useState<string>('all');
+  const list = cat === 'all' ? projects : projects.filter((p) => (p.cat as string[]).includes(cat));
   const mx = useMotionValue(0), my = useMotionValue(0);
   const x = useSpring(mx, { stiffness: 250, damping: 25 }), y = useSpring(my, { stiffness: 250, damping: 25 });
   return (
@@ -19,8 +21,15 @@ export function WorkIndex() {
           <p className="eyebrow">(01) — Selected Work</p>
           <h2 className="display wipe"><Split text="Shipped, " /><em><Split text="not" /></em><Split text=" mocked." /></h2>
         </div>
+        <div className="w-tabs">
+          {cats.map(([k, l]) => (
+            <button key={k} className={`w-tab ${cat === k ? 'on' : ''}`} onClick={() => { setCat(k); playSound('click'); }}>
+              {l}<sup>{k === 'all' ? projects.length : projects.filter((p) => (p.cat as string[]).includes(k)).length}</sup>
+            </button>
+          ))}
+        </div>
         <div className="w-list">
-          {projects.map((p, i) => {
+          {list.map((p, i) => {
             return (
               <a key={p.id} className="w-row" href={`/work/${p.id}/`}
                 onPointerEnter={() => setHover(p.id)} onPointerLeave={() => setHover(null)} style={{ ['--ac' as any]: p.accent }}>
@@ -78,7 +87,7 @@ export function Services() {
           ))}
         </div>
         <div className="stats reveal">
-          <div><b className="serif"><span className="svc-n">8</span>+</b><span>products built</span></div>
+          <div><b className="serif"><span className="svc-n">12</span>+</b><span>products built</span></div>
           <div><b className="serif"><span className="svc-n">178</span></b><span>countries reached</span></div>
           <div><b className="serif">24/7</b><span>bots running live</span></div>
           <div><b className="serif">100%</b><span>source code yours</span></div>
@@ -89,7 +98,7 @@ export function Services() {
 }
 
 /* ---------- Quote.app estimator ---------- */
-const TYPES = [['📱', 'Android app', 350], ['🤖', 'Telegram bot', 120], ['🧩', 'Mini App', 300], ['🌐', 'Website', 150], ['🛒', 'E-commerce', 250], ['⚡', 'AI automation', 100]] as const;
+const TYPES = [['📱', 'Android app', 350], ['🤖', 'Telegram bot', 120], ['🧩', 'Mini App', 300], ['🌐', 'Website', 150], ['🛒', 'E-commerce', 250], ['⚡', 'AI automation', 100], ['🪙', 'Crypto / Web3', 400], ['🎮', 'Game', 450]] as const;
 const FEATS = [['User accounts', 60], ['Payments', 90], ['Admin panel', 110], ['AI features', 90], ['Ads (AdMob)', 40], ['Multi-language', 50], ['Custom animations', 70], ['Store publishing', 50]] as const;
 
 export function Quote() {

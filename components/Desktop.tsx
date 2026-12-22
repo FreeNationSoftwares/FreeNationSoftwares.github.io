@@ -67,8 +67,8 @@ export default function Desktop() {
   const zTop = useRef(10);
   const [mobile, setMobile] = useState(false);
   const [wins, setWins] = useState<Win[]>([
-    { id: 'unpass', z: 2, x: 230, y: 40 },
-    { id: 'autoforward', z: 3, x: 620, y: 150 },
+    { id: 'unpass', z: 2, x: 300, y: 40 },
+    { id: 'autoforward', z: 3, x: 670, y: 150 },
   ]);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export default function Desktop() {
       if (ws.find((w) => w.id === id)) return ws.map((w) => (w.id === id ? { ...w, z: zTop.current } : w));
       const n = ws.length;
       const maxX = Math.max(20, (desk.current?.clientWidth ?? 1000) - 600);
-      return [...ws, { id, z: zTop.current, x: Math.min(230 + n * 60, maxX), y: 30 + (n % 4) * 50 }];
+      return [...ws, { id, z: zTop.current, x: Math.min(300 + n * 50, maxX), y: 30 + (n % 4) * 50 }];
     });
   };
   const focus = (id: string) => { zTop.current += 1; setWins((ws) => ws.map((w) => (w.id === id ? { ...w, z: zTop.current } : w))); };
