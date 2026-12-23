@@ -14,6 +14,12 @@ export type Project = {
   stack: string[];
   links: { label: string; href: string }[];
   metric?: { v: string; l: string }[];
+  /* real product screens in /public/shots: phones and desktop views */
+  shots?: string[];
+  wide?: string[];
+  /* panel colour behind the screens; `lt` = light panel */
+  tint: string;
+  lt?: boolean;
 };
 
 export const EMAIL = 'FreeNationSoftwares@gmail.com';
@@ -22,15 +28,18 @@ export const GITHUB = 'https://github.com/FreeNationSoftwares';
 export const projects: Project[] = [
   {
     id: 'unpass',
+    tint: '#0d6b60',
+    shots: ['unpass-1', 'unpass-2', 'unpass-3'],
+    wide: ['unpass-d1'],
     cat: ['apps', 'web'],
     name: 'Unpass',
     kind: 'Privacy-first PDF & photo toolkit',
     plat: 'Web + Android',
     status: 'live',
     year: '2026',
-    accent: '#2f6bff',
+    accent: '#12a08c',
     icon: '📄',
-    desc: 'Unlock, merge, compress and convert PDFs and images, with every file processed on the device and never uploaded. It is live as a website and as a native Android app, with AdMob monetization and SEO-led growth.',
+    desc: 'Sign, unlock, merge, compress and convert PDFs and photos with every file processed on the device and never uploaded. It is live as a website and as an Android app.',
     challenge: 'Most PDF tools upload your private documents to a server. People wanted the same tools without the privacy risk.',
     built: ['Unlock, merge, compress, split and convert tools', 'All processing happens on the device, with no uploads', 'A website and a native Android app from one product', 'AdMob monetization and SEO-led growth'],
     stack: ['Android', 'Web', 'On-device processing', 'AdMob', 'SEO'],
@@ -39,32 +48,35 @@ export const projects: Project[] = [
       { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.unpassapp.unpass' },
     ],
     metric: [
-      { v: '178', l: 'countries on Play' },
+      { v: '178', l: 'countries on Google Play' },
       { v: '0', l: 'files uploaded' },
     ],
   },
   {
     id: 'cryptora',
+    tint: '#2a1670',
+    shots: ['cryptora-1', 'cryptora-3', 'cryptora-2'],
+    wide: ['cryptora-d1', 'cryptora-d2'],
     cat: ['crypto', 'web'],
     name: 'Cryptora',
     kind: 'Crypto payment gateway',
     plat: 'Web (Vercel)',
     status: 'live',
     year: '2026',
-    accent: '#00d69b',
+    accent: '#8b6cff',
     icon: '💠',
-    desc: 'A merchant crypto payment gateway in the style of NOWPayments and Cryptomus. Merchants get a dashboard, payment links and a hosted checkout that accepts USDT, USDC, BNB and more on BEP20, TRON and TON, with one-tap "open in wallet" buttons.',
-    challenge: 'Merchants who want to accept crypto face high fees and complex setups, and their customers struggle to pay from mobile wallets.',
-    built: ['A merchant dashboard with email and Telegram login', 'Payment links and a hosted checkout page', 'USDT, USDC, BNB and more on BEP20, TRON and TON mainnet', '"Open in wallet" buttons for MetaMask and Trust, plus a WalletConnect QR'],
-    stack: ['Next.js', 'Vercel', 'Web3', 'WalletConnect', 'BEP20 · TRON · TON'],
+    desc: 'A non-custodial crypto payment gateway. Merchants accept USDT, USDC and the main coins on 7 networks, and every payment is checked on-chain and lands in a wallet they control.',
+    challenge: 'Merchants who want to accept crypto face custodial gateways and complex setups, and their customers struggle to pay from mobile wallets.',
+    built: ['Hosted checkout, payment links and subscriptions', 'Merchant dashboard with email and Telegram login', 'USDT, USDC and main coins across 7 networks', 'API keys, signed webhooks, and WooCommerce and WHMCS plugins', 'Open-in-wallet buttons and WalletConnect QR'],
+    stack: ['Next.js', 'PostgreSQL', 'WalletConnect', 'EVM · TRON · Solana · TON', 'Vercel'],
     links: [{ label: 'Visit site', href: 'https://cryptora-gateway.vercel.app' }],
     metric: [
-      { v: '3', l: 'mainnet chains' },
-      { v: 'Live', l: 'real payments' },
+      { v: '7', l: 'networks supported' },
     ],
   },
   {
     id: 'autoforward',
+    tint: '#134a6b',
     cat: ['telegram'],
     name: 'AutoForward AI',
     kind: 'Telegram auto-forwarding SaaS',
@@ -78,13 +90,10 @@ export const projects: Project[] = [
     built: ['Rule-based forwarding with filters and text edits', 'Scheduling, a free trial and paid tiers', 'Payments in Telegram Stars', 'Runs 24/7 on a VPS'],
     stack: ['Node.js', 'TypeScript', 'Telegraf', 'Telegram Stars', 'VPS'],
     links: [{ label: 'Open bot', href: 'https://t.me/MsgForwarderAi_bot' }],
-    metric: [
-      { v: '24/7', l: 'uptime on VPS' },
-      { v: 'Paid', l: 'subscriptions live' },
-    ],
   },
   {
     id: 'rugguard',
+    tint: '#4a3c08',
     cat: ['crypto', 'telegram'],
     name: 'RugGuard',
     kind: 'Crypto scam checker + whale tracker',
@@ -101,6 +110,8 @@ export const projects: Project[] = [
   },
   {
     id: 'jyotara',
+    tint: '#2b1a78',
+    shots: ['jyotara-1', 'jyotara-2'],
     cat: ['apps'],
     name: 'Jyotara',
     kind: 'AI astrology & kundli',
@@ -114,13 +125,11 @@ export const projects: Project[] = [
     built: ['Vedic and Western charts in one app', 'An AI Guru chat for personal questions', 'Premium cosmic visuals and meditation music', 'Subscriptions, rewarded unlocks and ad mediation'],
     stack: ['Flutter', 'AI / LLM', 'Play Billing', 'AdMob Mediation', 'Cloudflare'],
     links: [],
-    metric: [
-      { v: '2', l: 'astrology systems' },
-      { v: '3', l: 'subscription tiers' },
-    ],
   },
   {
     id: 'bouncer',
+    tint: '#0f4a30',
+    shots: ['bouncer-1', 'bouncer-2', 'bouncer-3', 'bouncer-4'],
     cat: ['apps'],
     name: 'Bouncer AI',
     kind: 'Cricket live line app',
@@ -129,7 +138,7 @@ export const projects: Project[] = [
     year: '2026',
     accent: '#1f7a3a',
     icon: '🏏',
-    desc: 'A fast cricket live line app with ball-by-ball scores, an AI win predictor, lock-screen match alerts, fan chat and code-built animations for deliveries, shots and wickets. It is designed for millions of users, in every major language.',
+    desc: 'A cricket live line app with ball-by-ball scores, win chance, run charts, a daily quiz and fan chat. Fours, sixes and wickets play out as animations on the pitch.',
     challenge: 'Popular live line apps are cluttered, slow to update and all offer the same features.',
     built: ['Ball-by-ball live scores from a Node.js backend', 'A live AI win predictor', 'Match alerts and a lock-screen score', 'Code-built animations for balls, shots and wickets', 'Dark and light themes, multi-language'],
     stack: ['Flutter', 'Node.js', 'Live data APIs', 'AI', 'AdMob'],
@@ -137,6 +146,7 @@ export const projects: Project[] = [
   },
   {
     id: 'laserblitz',
+    tint: '#5a1230',
     cat: ['apps'],
     name: 'LaserBlitz AR',
     kind: 'AR laser tag game',
@@ -153,6 +163,7 @@ export const projects: Project[] = [
   },
   {
     id: 'cryptotax',
+    tint: '#262f7a',
     cat: ['crypto', 'apps'],
     name: 'Crypto Tax',
     kind: 'Crypto tax + portfolio tracker',
@@ -169,6 +180,9 @@ export const projects: Project[] = [
   },
   {
     id: 'sillage',
+    tint: '#4a2414',
+    shots: ['sillage-1', 'sillage-2', 'sillage-3'],
+    wide: ['sillage-d2', 'sillage-d1'],
     cat: ['web'],
     name: 'Sillage',
     kind: 'Luxury perfume e-commerce',
@@ -177,21 +191,25 @@ export const projects: Project[] = [
     year: '2026',
     accent: '#b08d57',
     icon: '🌹',
-    desc: 'A fully animated luxury fragrance store with immersive product pages, visual scent notes, collections and a smooth bag and checkout. It was designed to feel nothing like a template store.',
+    desc: 'A fragrance store that opens with “You can’t smell a website” and then makes you want to try. Each scroll plays one hour of the perfume on skin, and shoppers can use a scent finder, a layering lab and a discovery kit.',
     challenge: 'Most online perfume stores look like the same template, and none of them can make you feel a scent.',
-    built: ['Immersive, fully animated product pages', 'Scent notes shown visually (top, heart, base)', 'Collections, bag and checkout', 'A luxury brand look unlike template stores'],
+    built: ['A scroll-driven opening that plays the scent hour by hour', 'A six-question scent finder', 'A layering lab for combining perfumes', 'Shop, wishlist, bag and checkout'],
     stack: ['Web', 'Motion design', 'E-commerce'],
     links: [],
   },
   {
     id: 'dewra',
+    tint: '#f3dcc6',
+    lt: true,
+    shots: ['dewra-1'],
+    wide: ['dewra-d1'],
     cat: ['web'],
     name: 'Dewra',
     kind: 'Glutathione glow-supplement store',
     plat: 'Web store',
     status: 'build',
     year: '2026',
-    accent: '#f08a9b',
+    accent: '#e8702a',
     icon: '💊',
     desc: 'A D2C store for glutathione effervescent glow tablets, built to beat big-brand stores on speed and clarity. It has guest checkout, Razorpay payments and an admin panel for products, stock, orders, coupons and sales.',
     challenge: 'Big supplement brands run slow, cluttered stores that make buying harder than it should be.',
@@ -201,6 +219,7 @@ export const projects: Project[] = [
   },
   {
     id: 'autopost',
+    tint: '#14402a',
     cat: ['crypto'],
     name: 'AutoPost Engine',
     kind: 'AI news-to-post automation',
@@ -217,6 +236,8 @@ export const projects: Project[] = [
   },
   {
     id: 'shine',
+    tint: '#1b2f5e',
+    shots: ['shine-1'],
     cat: ['web'],
     name: 'Shine Society',
     kind: 'Booking & lead-gen website',
@@ -233,6 +254,5 @@ export const projects: Project[] = [
   },
 ];
 
-export const statusLabel = { live: '● LIVE', test: '◐ TESTING', build: '◆ CASE STUDY', dev: '◌ IN DEVELOPMENT', soon: '◐ LAUNCHING SOON' } as const;
+export const statusText = { live: 'Live', test: 'In testing', build: 'Built', dev: 'In development', soon: 'Launching soon' } as const;
 
-export const cats = [['all', 'All'], ['apps', 'Android apps'], ['telegram', 'Telegram'], ['crypto', 'Crypto & Web3'], ['web', 'Web & stores']] as const;

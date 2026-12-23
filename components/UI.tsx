@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { EMAIL, GITHUB } from '@/lib/projects';
 
-/* scroll reveals + card spotlight + solid nav — one light listener set, no animation libraries */
+/* scroll reveals — one light listener set, no animation libraries */
 export function Effects() {
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -15,15 +15,7 @@ export function Effects() {
     const mo = new MutationObserver(watch);
     mo.observe(document.body, { childList: true, subtree: true });
 
-    const move = (e: PointerEvent) => {
-      const c = (e.target as HTMLElement).closest?.('.card') as HTMLElement | null;
-      if (!c) return;
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--x', `${e.clientX - r.left}px`);
-      c.style.setProperty('--y', `${e.clientY - r.top}px`);
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => { io.disconnect(); mo.disconnect(); window.removeEventListener('pointermove', move); };
+    return () => { io.disconnect(); mo.disconnect(); };
   }, []);
   return null;
 }
@@ -39,7 +31,7 @@ export function Nav() {
   return (
     <header className={`nav ${solid ? 'solid' : ''}`}>
       <div className="wrap nav-in">
-        <a href="/" className="logo"><i>F</i>FreeNation Softwares</a>
+        <a href="/" className="logo"><i>F</i><span>FreeNation<em> Softwares</em></span></a>
         <nav className="nav-l">
           <a href="/#work">Work</a>
           <a href="/#crypto">Crypto</a>
@@ -60,14 +52,13 @@ export function CTA() {
   return (
     <section id="contact" className="sec">
       <div className="wrap">
-        <div className="card cta rv">
-          <span className="eyebrow">Let&apos;s build</span>
-          <h2 className="h2 grad">Have an idea? Let&apos;s ship it.</h2>
-          <p className="lead">Tell me what you want to build. You get a clear plan and a fixed quote within 24 hours.</p>
+        <div className="cta rv">
+          <h2 className="h2">Tell me what you want to build.</h2>
+          <p className="lead">You get a clear plan and a fixed quote within 24 hours.</p>
           <div className="cta-b">
             <a className="btn btn-p" href={`mailto:${EMAIL}?subject=New%20project%20inquiry`}>Email me</a>
             {/* TODO: Telegram / Fiverr / Upwork links */}
-            <a className="btn btn-g" href="/#quote">Get an estimate</a>
+            <a className="btn btn-g" href="/#quote">Price it first</a>
           </div>
           <button className="copy" onClick={copy}>{copied ? '✓ copied' : `${EMAIL} · click to copy`}</button>
         </div>

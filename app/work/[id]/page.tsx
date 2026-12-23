@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const p = projects.find((x) => x.id === id);
   return {
-    title: p ? `${p.name} — ${p.kind} | FreeNation Softwares` : 'FreeNation Softwares',
+    title: p ? `${p.name}: ${p.kind} | FreeNation Softwares` : 'FreeNation Softwares',
     description: p?.desc,
   };
 }

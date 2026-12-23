@@ -1,123 +1,86 @@
 'use client';
 
-import { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { RoundedBox, Html, Float } from '@react-three/drei';
+import { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { Screen } from './Screens';
 import { useInView } from '@/lib/hooks';
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const easeOutBack = (x: number) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
-const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
-/* Phone body 1.5 x 3.1 units. Screen HTML is 260 x 550 px.
-   drei <Html transform>: 1px ≈ distanceFactor / 400 units → 2.1 gives 260px ≈ 1.36u */
-function Phone3D({ id, color }: { id: string; color: string }) {
-  return (
-    <group>
-      <RoundedBox args={[1.5, 3.1, 0.16]} radius={0.2} smoothness={4}>
-        <meshStandardMaterial color="#111114" metalness={0.6} roughness={0.3} />
-      </RoundedBox>
-      <mesh position={[0, 0, -0.09]}>
-        <planeGeometry args={[1.58, 3.18]} />
-        <meshBasicMaterial color={color} transparent opacity={0.18} />
-      </mesh>
-      <Html transform distanceFactor={2.1} position={[0, 0, 0.085]} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
-        <div className="scr3d"><Screen id={id} /></div>
-      </Html>
-    </group>
-  );
+function roundRect(w: number, h: number, r: number) {
+  const s = new THREE.Shape();
+  const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
 }
 
-/* the "F" mark that shatters at the start, then the phones pop out of it */
-function IntroF({ t0 }: { t0: React.MutableRefObject<number> }) {
-  const parts = useRef<THREE.Group>(null!);
-  const bars: [number, number, number, number][] = [
-    [-0.35, 0, 0.36, 2.4],   // stem
-    [0.35, 1.02, 1.1, 0.36], // top bar
-    [0.2, 0.1, 0.8, 0.34],   // middle bar
-  ];
-  const dirs = [[-3, -1, 2], [3, 2, 1], [2.5, -2, 2]];
-  useFrame((s) => {
-    const t = s.clock.elapsedTime - t0.current;
-    const p = easeInOut(clamp((t - 0.35) / 0.9));
-    parts.current.visible = p < 1;
-    parts.current.children.forEach((c, i) => {
-      const d = dirs[i];
-      c.position.set(bars[i][0] + d[0] * p, bars[i][1] + d[1] * p, d[2] * p);
-      c.rotation.set(p * 3 * (i + 1), p * 2, p * 4);
-      c.scale.setScalar(Math.max(0.001, 1 - p));
+/* screen plane with 0..1 UVs, so a screenshot maps straight onto it */
+function screenGeo(w: number, h: number, r: number) {
+  const g = new THREE.ShapeGeometry(roundRect(w, h, r), 16);
+  const p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + w / 2) / w, (p.getY(i) + h / 2) / h);
+  return g;
+}
+
+function bodyGeo(w: number, h: number, r: number, d: number) {
+  const g = new THREE.ExtrudeGeometry(roundRect(w, h, r), { depth: d, bevelEnabled: true, bevelSize: 0.018, bevelThickness: 0.018, bevelSegments: 3, curveSegments: 16 });
+  g.translate(0, 0, -d / 2);
+  return g;
+}
+
+/* x, y, z, rotY per phone; the middle one leads */
+const SLOTS: [number, number, number, number][] = [
+  [0, 0, 0.7, 0], [-1.72, -0.16, 0, 0.34], [1.72, -0.16, 0, -0.34], [-3.3, -0.42, -0.9, 0.55], [3.3, -0.42, -0.9, -0.55],
+];
+
+function Phones({ shots, onReady }: { shots: string[]; onReady: () => void }) {
+  const tex = useTexture(shots.map((s) => `/shots/${s}.webp`));
+  const geo = useMemo(() => screenGeo(1.4, 2.96, 0.175), []);
+  const body = useMemo(() => bodyGeo(1.47, 3.03, 0.21, 0.1), []);
+  const root = useRef<THREE.Group>(null!);
+  const items = useRef<(THREE.Group | null)[]>([]);
+  const { gl } = useThree();
+  useEffect(() => {
+    tex.forEach((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = gl.capabilities.getMaxAnisotropy(); t.needsUpdate = true; });
+    onReady();
+  }, [tex, gl, onReady]);
+  useFrame((st, dt) => {
+    const t = st.clock.elapsedTime;
+    const k = clamp(window.scrollY / (window.innerHeight * 0.9));
+    root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, st.pointer.x * 0.16, 3, dt);
+    root.current.rotation.x = THREE.MathUtils.damp(root.current.rotation.x, -st.pointer.y * 0.07, 3, dt);
+    items.current.forEach((g, i) => {
+      if (!g) return;
+      const [x, y, z, ry] = SLOTS[i];
+      g.position.set(x * (1 + k * 0.22), y + Math.sin(t * 0.8 + i * 1.3) * 0.045 + k * (i === 0 ? 0.35 : 0.1), z + (i === 0 ? k * 0.7 : 0));
+      g.rotation.set(0, ry * (1 - k * 0.7), 0);
     });
-    parts.current.rotation.y = Math.sin(t * 2) * 0.15 * (1 - p);
   });
   return (
-    <group ref={parts}>
-      {bars.map(([x, y, w, h], i) => (
-        <mesh key={i} position={[x, y, 0]}>
-          <boxGeometry args={[w, h, 0.4]} />
-          <meshStandardMaterial color="#7b6bff" roughness={0.3} metalness={0.4} emissive="#3a2fa0" emissiveIntensity={0.4} />
-        </mesh>
+    <group ref={root}>
+      {tex.map((t, i) => (
+        <group key={i} ref={(g) => { items.current[i] = g; }}>
+          <mesh geometry={body}><meshStandardMaterial color="#4a4b52" metalness={0.75} roughness={0.35} /></mesh>
+          <mesh geometry={geo} position={[0, 0, 0.0695]}><meshBasicMaterial map={t} toneMapped={false} /></mesh>
+        </group>
       ))}
     </group>
   );
 }
 
-function Rig() {
-  const g = useRef<THREE.Group>(null!);
-  const L = useRef<THREE.Group>(null!), C = useRef<THREE.Group>(null!), R = useRef<THREE.Group>(null!);
-  const t0 = useRef(-1);
-  useFrame((state, dt) => {
-    if (t0.current < 0) t0.current = state.clock.elapsedTime;
-    const t = state.clock.elapsedTime - t0.current;
-    const pop = (d: number) => Math.max(0.001, easeOutBack(clamp((t - d) / 0.8)));
-    const sy = clamp(window.scrollY / (window.innerHeight * 0.9)); // scroll story 0 → 1
-    const { x, y } = state.pointer;
-
-    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, x * 0.3, 4, dt);
-    g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -y * 0.15, 4, dt);
-
-    // fan out + tilt as you scroll
-    L.current.position.set(-1.9 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
-    L.current.rotation.set(sy * 0.3, 0.42 + sy * 0.7, 0.06 + sy * 0.25);
-    R.current.position.set(1.9 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
-    R.current.rotation.set(sy * 0.3, -0.42 - sy * 0.7, -0.06 - sy * 0.25);
-    C.current.position.set(0, 0.1 + sy * 1.2, 0.4 + sy * 1.6);
-    C.current.rotation.set(-sy * 0.5, sy * Math.PI * 0.35, 0);
-
-    L.current.scale.setScalar(pop(1.0));
-    C.current.scale.setScalar(pop(0.85));
-    R.current.scale.setScalar(pop(1.15));
-  });
-  return (
-    <>
-      {/* first drei <Html> in a canvas can mount empty — this hidden one absorbs that */}
-      <Html position={[0, 0, -50]} style={{ display: 'none' }}><span /></Html>
-      <IntroF t0={t0} />
-      <group ref={g} position={[0, -0.05, 0]}>
-        <group ref={L}><Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="unpass" color="#7b6bff" /></Float></group>
-        <group ref={C}><Float speed={1.8} rotationIntensity={0.1} floatIntensity={0.6}><Phone3D id="cryptora" color="#7b6bff" /></Float></group>
-        <group ref={R}><Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="jyotara" color="#7b6bff" /></Float></group>
-      </group>
-    </>
-  );
-}
-
-export default function Scene() {
+export default function Scene({ shots, onReady }: { shots: string[]; onReady: () => void }) {
   const { ref, inView } = useInView<HTMLDivElement>('0px', true);
   return (
-    <div ref={ref} style={{ width: '100%', height: '100%' }}>
-      <Canvas
-        frameloop={inView ? 'always' : 'never'}
-        dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 9], fov: 36 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-      >
-        <ambientLight intensity={0.7} />
-        <directionalLight position={[4, 5, 6]} intensity={2.2} />
-        <pointLight position={[-5, -2, 3]} intensity={30} color="#7b6bff" />
-        <pointLight position={[5, 2, 2]} intensity={22} color="#b3a9ff" />
-        <Rig />
+    <div ref={ref} className="scene">
+      <Canvas frameloop={inView ? 'always' : 'never'} dpr={[1, 1.75]} camera={{ position: [0, 0, 8.4], fov: 24 }} gl={{ antialias: true, alpha: true }}>
+        <ambientLight intensity={0.8} />
+        <directionalLight position={[3, 6, 6]} intensity={2.4} />
+        <directionalLight position={[-6, 2, -2]} intensity={3} color="#b9b2ff" />
+        <Phones shots={shots} onReady={onReady} />
       </Canvas>
     </div>
   );

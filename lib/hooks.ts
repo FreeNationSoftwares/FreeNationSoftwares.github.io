@@ -29,30 +29,3 @@ export function useLowPower() {
   return low;
 }
 
-/* tiny synthesized UI sounds (no audio files) */
-let ctx: AudioContext | null = null;
-export function playSound(kind: 'open' | 'close' | 'click') {
-  try {
-    if (document.documentElement.dataset.sound !== 'on') return;
-    ctx ??= new (window.AudioContext || (window as any).webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    const f = kind === 'open' ? 660 : kind === 'close' ? 330 : 520;
-    o.type = 'sine';
-    o.frequency.setValueAtTime(f, ctx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(kind === 'close' ? f * 0.6 : f * 1.5, ctx.currentTime + 0.08);
-    g.gain.setValueAtTime(0.06, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.13);
-  } catch {}
-}
-
-export function store(key: string, value?: string) {
-  try {
-    if (value === undefined) return localStorage.getItem(key);
-    localStorage.setItem(key, value);
-  } catch {}
-  return null;
-}

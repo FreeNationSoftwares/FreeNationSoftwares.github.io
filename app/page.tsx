@@ -1,27 +1,26 @@
 'use client';
 
+import { Suspense, useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Nav, CTA, Effects } from '@/components/UI';
-import { Stats, Work, Crypto, Services, Process, Quote, FAQ } from '@/components/Home';
+import { Work, Crypto, Services, Process, Quote, FAQ } from '@/components/Home';
 import { Phone } from '@/components/Screens';
 import { useLowPower } from '@/lib/hooks';
 
-const Scene = dynamic(() => import('@/components/Scene'), { ssr: false, loading: () => <div className="scene-load" /> });
+const Scene = dynamic(() => import('@/components/Scene'), { ssr: false });
+const SHOTS = ['bouncer-1', 'cryptora-1', 'jyotara-2', 'unpass-2', 'sillage-1'];
 
-const stack = ['Flutter', 'Next.js', 'Node.js', 'TypeScript', 'Three.js', 'Telegram Mini Apps', 'TON', 'BEP20', 'TRON', 'WalletConnect', 'Cloudflare Workers', 'Vercel', 'PostgreSQL', 'AdMob', 'Play Billing', 'LLM APIs'];
-
+/* the flat fan is in the HTML from the start; on capable desktops the 3D version fades in over it */
 function HeroVisual() {
   const low = useLowPower();
-  if (low === null) return <div className="scene-load" />;
-  if (low)
-    return (
-      <div className="hero-stack">
-        <div className="hs hs-l"><Phone id="unpass" scale={0.5} /></div>
-        <div className="hs hs-c"><Phone id="cryptora" scale={0.58} /></div>
-        <div className="hs hs-r"><Phone id="jyotara" scale={0.5} /></div>
-      </div>
-    );
-  return <Scene />;
+  const [ready, setReady] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
+  return (
+    <div className={`stage ${ready ? 'is3d' : ''}`}>
+      <div className="fan">{SHOTS.map((s, i) => <div key={s} className={`f f${i}`}><Phone shot={s} w={250} eager /></div>)}</div>
+      {low === false && <Suspense fallback={null}><Scene shots={SHOTS} onReady={onReady} /></Suspense>}
+    </div>
+  );
 }
 
 export default function Home() {
@@ -30,25 +29,16 @@ export default function Home() {
       <Nav />
       <main>
         <section className="hero">
-          <div className="hero-grid-bg" />
           <div className="wrap hero-c">
-            <span className="pill-av fade-in"><b>Available</b> for new projects · replies in 24h</span>
-            <h1 className="h1">
-              <span className="ln grad">Apps, bots and crypto products</span>
-              <span className="ln">that <span className="acc">actually ship.</span></span>
-            </h1>
-            <p className="lead fade-in" style={{ animationDelay: '.3s' }}>FreeNation Softwares designs, builds and launches Android apps, Telegram bots and Mini Apps, crypto payment gateways and websites, with real users and real revenue.</p>
-            <div className="hero-cta fade-in" style={{ animationDelay: '.45s' }}>
-              <a href="#work" className="btn btn-p">See the work</a>
-              <a href="#quote" className="btn btn-g">Get an instant estimate →</a>
+            <h1 className="h1">Apps, bots and crypto products that ship.</h1>
+            <p className="lead">FreeNation Softwares designs, builds and launches Android apps, Telegram bots, crypto payments and websites.</p>
+            <div className="hero-cta">
+              <a href="#quote" className="btn btn-p">Price your project</a>
+              <a href="#work" className="btn btn-g">See the work</a>
             </div>
           </div>
-          <div className="hero-3d fade-in" style={{ animationDelay: '.2s' }}><HeroVisual /></div>
+          <HeroVisual />
         </section>
-
-        <div className="strip"><div className="strip-in">{[...stack, ...stack].map((t, i) => <span key={i}>{t}</span>)}</div></div>
-
-        <Stats />
         <Work />
         <Crypto />
         <Services />

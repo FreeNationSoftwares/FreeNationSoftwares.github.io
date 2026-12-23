@@ -9,103 +9,6 @@ const Status = ({ dark = false }: { dark?: boolean }) => (
   </div>
 );
 
-function Unpass() {
-  const tools = [
-    ['🔓', 'Unlock'], ['🧩', 'Merge'], ['🗜️', 'Compress'],
-    ['🖼️', 'Img → PDF'], ['✂️', 'Split'], ['🔁', 'Rotate'],
-  ];
-  return (
-    <div className="sc sc-unpass">
-      <Status />
-      <div className="su-h"><b>Unpass</b><span className="su-b">🔒 On-device</span></div>
-      <div className="su-drop">
-        <div className="su-ic">↑</div>
-        <b>Drop a PDF</b>
-        <small>Files never leave your phone</small>
-      </div>
-      <div className="su-g">
-        {tools.map(([e, n]) => (<div key={n}><i>{e}</i><span>{n}</span></div>))}
-      </div>
-      <div className="su-recent">
-        <small>RECENT</small>
-        <div><span>📄 invoice_sample.pdf</span><em>Unlocked</em></div>
-        <div><span>📄 report_q3.pdf</span><em>Merged</em></div>
-      </div>
-    </div>
-  );
-}
-
-function Jyotara() {
-  const signs = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'];
-  return (
-    <div className="sc sc-jyo">
-      <Status dark />
-      <small className="sj-hi">Good evening ✦</small>
-      <b className="sj-t">Your cosmic day</b>
-      <svg viewBox="0 0 200 200" className="sj-wheel">
-        <circle cx="100" cy="100" r="92" fill="none" stroke="rgba(255,255,255,.25)" />
-        <circle cx="100" cy="100" r="68" fill="none" stroke="rgba(255,255,255,.18)" />
-        <circle cx="100" cy="100" r="30" fill="url(#g)" />
-        <defs>
-          <radialGradient id="g"><stop offset="0" stopColor="#ffd27a" /><stop offset="1" stopColor="#ff7ab6" stopOpacity=".2" /></radialGradient>
-        </defs>
-        {signs.map((s, i) => {
-          const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
-          return (
-            <g key={s}>
-              <line x1={100 + Math.cos(a) * 68} y1={100 + Math.sin(a) * 68} x2={100 + Math.cos(a) * 92} y2={100 + Math.sin(a) * 92} stroke="rgba(255,255,255,.18)" />
-              <text x={100 + Math.cos(a + 0.26) * 80} y={100 + Math.sin(a + 0.26) * 80 + 4} fontSize="11" fill="#e9dcff" textAnchor="middle">{s}</text>
-            </g>
-          );
-        })}
-      </svg>
-      <div className="sj-card"><b>☽ Moon in Pisces</b><span>Intuition is high. Trust slow decisions today.</span></div>
-      <div className="sj-row">
-        <div><b>82%</b><span>Love</span></div>
-        <div><b>74%</b><span>Career</span></div>
-        <div><b>90%</b><span>Mood</span></div>
-      </div>
-      <div className="sj-ask">Ask AI Guru ✦</div>
-    </div>
-  );
-}
-
-function Sillage() {
-  return (
-    <div className="sc sc-sil">
-      <Status dark />
-      <div className="sl-nav"><span>☰</span><b>SILLAGE</b><span>👜</span></div>
-      <div className="sl-bottle"><i className="cap" /><i className="neck" /><i className="body"><em>S</em></i></div>
-      <small className="sl-col">NOIR COLLECTION</small>
-      <h4>Wear the moment.</h4>
-      <div className="sl-notes">
-        <div><small>TOP</small><span>Bergamot</span></div>
-        <div><small>HEART</small><span>Rose</span></div>
-        <div><small>BASE</small><span>Oud</span></div>
-      </div>
-      <div className="sl-buy"><span>50 ml · Eau de Parfum</span><b>Add to bag</b></div>
-    </div>
-  );
-}
-
-function Dewra() {
-  return (
-    <div className="sc sc-dew">
-      <Status />
-      <div className="dw-nav"><b>dewra</b><span>🛒 1</span></div>
-      <div className="dw-ban">✦ Use code GLOW10 for 10% off</div>
-      <div className="dw-hero">
-        <div className="dw-tube"><i /><span>GLOW<br />FIZZ</span></div>
-        <div className="dw-tab" />
-      </div>
-      <b className="dw-t">Glow Fizz · Glutathione</b>
-      <small className="dw-s">Effervescent tablets · 30 days</small>
-      <div className="dw-chips"><span>Vitamin C</span><span>Orange</span><span>Daily</span></div>
-      <div className="dw-btn">Add to cart →</div>
-    </div>
-  );
-}
-
 function AutoForward() {
   return (
     <div className="sc sc-tg">
@@ -168,65 +71,6 @@ function AutoPost() {
   );
 }
 
-function Shine() {
-  return (
-    <div className="sc sc-shine">
-      <Status />
-      <div className="sh-nav"><b>✦ Shine Society</b><span>☰</span></div>
-      <h4>Sparkling homes, booked in 60 seconds.</h4>
-      <div className="sh-f">
-        <label>ZIP code<span>90210</span></label>
-        <div className="sh-2"><label>Bedrooms<span>2</span></label><label>Baths<span>1</span></label></div>
-        <label>Service<span>Deep clean</span></label>
-        <div className="sh-btn">Get my instant quote →</div>
-      </div>
-      <div className="sh-t">✓ Vetted cleaners · ✓ Easy online booking</div>
-    </div>
-  );
-}
-
-function Cryptora() {
-  return (
-    <div className="sc sc-cra">
-      <Status dark />
-      <div className="ca-h"><b>◆ Cryptora</b><span>Checkout</span></div>
-      <div className="ca-amt"><small>Pay</small><b>25.00 <em>USDT</em></b><span>Order #A1042 · Sample Store</span></div>
-      <div className="ca-net">
-        <span className="on">BEP20</span><span>TRON</span><span>TON</span>
-      </div>
-      <div className="ca-qr">
-        {Array.from({ length: 49 }).map((_, i) => (<i key={i} className={(i * 7 + (i % 5)) % 3 === 0 || [0, 1, 7, 8, 5, 6, 12, 13, 35, 36, 42, 43].includes(i) ? 'f' : ''} />))}
-      </div>
-      <div className="ca-btn">🦊 Open in MetaMask</div>
-      <div className="ca-btn ca-b2">🛡️ Open in Trust Wallet</div>
-      <div className="ca-st"><i />Waiting for payment · 14:52</div>
-    </div>
-  );
-}
-
-function Bouncer() {
-  const balls = ['1', '4', '•', 'W', '6', '2'];
-  return (
-    <div className="sc sc-bnc">
-      <Status dark />
-      <div className="bn-h"><b>Bouncer AI</b><span className="bn-live">● LIVE</span></div>
-      <div className="bn-card">
-        <small>T20 · Final</small>
-        <div className="bn-row"><b>IND</b><strong>184/3</strong><em>(18.2)</em></div>
-        <div className="bn-row dim"><b>AUS</b><strong>Yet to bat</strong></div>
-        <div className="bn-balls">{balls.map((b, i) => (<span key={i} className={b === 'W' ? 'w' : b === '6' || b === '4' ? 'b' : ''}>{b}</span>))}</div>
-      </div>
-      <div className="bn-pred">
-        <small>AI WIN PREDICTOR</small>
-        <div className="bn-bar"><i style={{ width: '68%' }} /></div>
-        <div className="bn-pl"><span>IND 68%</span><span>AUS 32%</span></div>
-      </div>
-      <div className="bn-com"><b>18.2</b> FOUR! Driven through the covers, races away.</div>
-      <div className="bn-nav"><span className="on">Live</span><span>Matches</span><span>Chat</span><span>More</span></div>
-    </div>
-  );
-}
-
 function LaserBlitz() {
   return (
     <div className="sc sc-lb">
@@ -257,24 +101,25 @@ function CryptoTax() {
 }
 
 const map: Record<string, () => React.JSX.Element> = {
-  cryptora: Cryptora, bouncer: Bouncer, laserblitz: LaserBlitz, cryptotax: CryptoTax,
-  unpass: Unpass, jyotara: Jyotara, sillage: Sillage, dewra: Dewra, autoforward: AutoForward,
-  rugguard: RugGuard, autopost: AutoPost, shine: Shine,
+  autoforward: AutoForward, rugguard: RugGuard, autopost: AutoPost, laserblitz: LaserBlitz, cryptotax: CryptoTax,
 };
 
 export function Screen({ id }: { id: string }) {
-  const C = map[id] ?? Unpass;
+  const C = map[id] ?? AutoForward;
   return <C />;
 }
 
-/* 2D phone frame (280 x 570 at scale 1) */
-export function Phone({ id, scale = 1 }: { id: string; scale?: number }) {
+/* phone frame, sized by CSS width (--w). Shows a real screenshot, or the drawn screen for projects without one. */
+export function Phone({ shot, id, w = 240, alt = '', eager }: { shot?: string; id?: string; w?: number; alt?: string; eager?: boolean }) {
   return (
-    <div className="phone-box" style={{ width: 280 * scale, height: 570 * scale }}>
-      <div className="phone" style={{ transform: `scale(${scale})` }}>
-        <div className="notch" />
-        <div className="scr"><Screen id={id} /></div>
-      </div>
+    <div className="ph" style={{ ['--w' as any]: `${w}px` }}>
+      {shot
+        ? <img src={`/shots/${shot}.webp`} width={520} height={1100} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        : <div className="ph-draw" aria-hidden="true" style={{ transform: `scale(${(w * 0.94) / 260})` }}><Screen id={id!} /></div>}
     </div>
   );
+}
+
+export function Wide({ shot, alt }: { shot: string; alt: string }) {
+  return <div className="wide"><img src={`/shots/${shot}.webp`} width={1440} height={900} alt={alt} loading="lazy" decoding="async" /></div>;
 }
