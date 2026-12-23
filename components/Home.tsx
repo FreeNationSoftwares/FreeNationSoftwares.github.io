@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Lenis from 'lenis';
 import { projects, statusText, EMAIL, GITHUB } from '@/lib/projects';
 import { worlds } from '@/lib/worlds';
 import { fonts, canGL } from '@/lib/ready';
@@ -13,28 +14,47 @@ const get = (id: string) => projects.find((p) => p.id === id)!;
 const HERO = { bg: '#5b41f5', ink: '#ffffff' };
 
 export default function Home() {
-  const N = worlds.length, drive = useRef<Drive>({ p: 0, on: true, acts: worlds.map(() => ({ t: 999 })), seen: 0 });
+  const N = worlds.length, drive = useRef<Drive>({ i: 0, edge: 9999, p: 0, on: true, acts: worlds.map(() => ({ t: 999 })), seen: 0 });
   const [gl, setGl] = useState(false), [ready, setReady] = useState(false), [cur, setCur] = useState(0), [war, setWar] = useState(false), [beat, setBeat] = useState(0);
-  const calm = useRef(false);
+  const calm = useRef(false), lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
     calm.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const n = Number(new URLSearchParams(location.search).get('beat')); if (Number.isInteger(n) && n > 0 && n < 100000) setBeat(n);
     if (canGL()) fonts().then(() => setGl(true));
     // scroll position -> which world is in front. A world holds still while its section is pinned.
-    const el = [...document.querySelectorAll<HTMLElement>('[data-w]')], tx = el.map((e) => e.querySelector<HTMLElement>('.in')), root = document.documentElement;
-    let raf = 0, last = performance.now(), shown = -1;
+    const el = [...document.querySelectorAll<HTMLElement>('[data-w]')], root = document.documentElement;
+    let at: { t: number; b: number; x?: HTMLElement | null; end: number }[] = [], vh = innerHeight;
+    const measure = () => { vh = innerHeight; at = el.map((e) => { const t = e.getBoundingClientRect().top + scrollY; const x = e.querySelector<HTMLElement>('.in > .wrap'), tx = e.querySelector<HTMLElement>('.tx') ?? x, off = tx ? tx.getBoundingClientRect().top - tx.closest('.in')!.getBoundingClientRect().top : 0; return { t, b: t + e.offsetHeight, x, end: Math.min(0.34, Math.max(0.16, (off - 50) / vh)) }; }); };
+    measure(); const ro = new ResizeObserver(measure); ro.observe(document.body); addEventListener('resize', measure);
+    const fine = matchMedia('(pointer: fine)').matches && !calm.current, len = fine ? new Lenis({ lerp: 0.13, wheelMultiplier: 0.95 }) : null; lenis.current = len;
+    let raf = 0, last = performance.now(), front = -9, top = -9; const seen: number[] = [];
     const tick = (now: number) => {
-      const vh = innerHeight, r = el.map((e) => e.getBoundingClientRect()); let i = 0; r.forEach((b, k) => { if (b.top <= 1) i = k; });
-      const bye = r[N + 1].top < vh; let p = i + Math.min(1, Math.max(0, (vh - r[i].bottom) / vh)); if (i === N) p = bye ? N + 1 : Math.min(p, N + 0.98); if (bye) p = N + 1;
-      const D = drive.current, dt = Math.min(0.1, (now - last) / 1000); last = now;
-      D.p = calm.current || Math.abs(p - D.p) > 1.6 ? p : D.p + (p - D.p) * (1 - Math.exp(-dt * 11)); D.on = r[N].bottom > 0 || bye;
-      tx.forEach((t, k) => { if (t && k <= N) t.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(k - p) - 0.12) * 2.2)); });
-      const c = !bye && r[N].bottom < vh * 0.5 ? -1 : Math.round(p); if (c !== shown) { shown = c; setCur(c); const w = c > 0 && c <= N ? worlds[c - 1] : HERO; root.style.setProperty('--ink', w.ink); root.style.setProperty('--bg', w.bg); }
-      raf = requestAnimationFrame(tick);
+      raf = requestAnimationFrame(tick); len?.raf(now);
+      const y = scrollY, D = drive.current, dt = Math.min(0.1, (now - last) / 1000); last = now;
+      let i = 0; at.forEach((b, k) => { if (b.t - y <= 1) i = k; });
+      const bye = at[N + 1].t - y < vh, gone = vh - (at[i].b - y), left = Math.min(1, Math.max(0, gone / vh)), f = i === N ? 0 : left, p = bye ? N + 1 : i + f;
+      D.i = bye ? N : i; D.edge = bye ? 0 : vh * (1 - f); D.on = at[N].b - y > 0 || bye;
+      D.p = calm.current || Math.abs(p - D.p) > 1.6 ? p : D.p + (p - D.p) * (1 - Math.exp(-dt * (len ? 18 : 13)));
+      // words clear out before they reach the menu
+      at.forEach((b, k) => { if (!b.x) return; const o = k < i ? 0 : k > i ? 1 : Math.round(Math.min(1, Math.max(0, (b.end - left) / (b.end * 0.6))) * 50) / 50; if (seen[k] !== o) { seen[k] = o; b.x.style.opacity = String(o); } });
+      const c = Math.round(p); if (c !== front) { front = c; setCur(c); }
+      // the menu takes the colours of whatever is behind it
+      const m = bye ? 0 : f > 0.95 ? i + 1 : i; if (m !== top) { top = m; const w = m > 0 && m <= N ? worlds[m - 1] : HERO; root.style.setProperty('--ink', w.ink); root.style.setProperty('--bg', w.bg); }
     };
-    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+    // far jumps cross-fade instead of racing through every colour on the way
+    const jump = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]'); if (!a || e.metaKey || e.ctrlKey) return;
+      const t = document.getElementById(a.hash.slice(1)); if (!t) return; e.preventDefault(); history.pushState(null, '', a.hash);
+      const y = t.getBoundingClientRect().top + scrollY, go = () => { len ? len.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); };
+      if (Math.abs(y - scrollY) < vh * 1.8 && !calm.current) { len ? len.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: 'smooth' }); return; }
+      const d = document as any; if (d.startViewTransition && !calm.current) d.startViewTransition(() => { go(); return new Promise((r) => setTimeout(r, 90)); }); else go();
+    };
+    document.addEventListener('click', jump);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('resize', measure); document.removeEventListener('click', jump); len?.destroy(); };
   }, [N]);
+  useEffect(() => { if (war) lenis.current?.stop(); else lenis.current?.start(); }, [war]);
   useEffect(() => { if (ready) document.documentElement.classList.add('live'); return () => document.documentElement.classList.remove('live'); }, [ready]);
   const play = useCallback((i: number) => { drive.current.acts[i].t = 0; }, []);
   const auto = useCallback((i: number) => { if (!calm.current) play(i); }, [play]);
@@ -52,12 +72,12 @@ export default function Home() {
         {worlds.map((w, i) => {
           const p = get(w.id), game = w.id === 'laserblitz';
           return (
-            <section key={w.id} id={w.id} className="s w" data-w={i + 1} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><div className="in"><div className="wrap">
+            <section key={w.id} id={w.id} className="s w" data-w={i + 1} onClick={(e) => { if (!(e.target as HTMLElement).closest('a, button') && !String(getSelection())) play(i); }} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><div className="in"><div className="wrap">
               <div className="tx">
                 <span className="st">{statusText[p.status]}</span>
                 <h2>{p.name}</h2>
                 <p>{w.line}</p>
-                <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : play(i))}>{game && beat ? `Beat ${beat.toLocaleString('en-US')} points` : w.verb}</button><a className="btn btn-g" href={`/work/${w.id}/`}>About it</a></div>
+                <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : play(i))}>{game && beat ? `Beat ${beat.toLocaleString('en-US')} points` : w.verb}</button><a className="btn btn-g" href={`/work/${w.id}/`}>See the project</a></div>
               </div>
               <img className="pic" src={`/toys/${w.id}.webp`} width={900} height={760} alt="" loading="lazy" />
             </div></div></section>
@@ -90,9 +110,8 @@ function Bye({ n }: { n: number }) {
         <h2 className="h1">Let’s add yours to the pile.</h2>
         <p>You get a clear plan and a fixed quote within 24 hours.</p>
         <div className="acts"><a className="btn btn-p" href={`mailto:${EMAIL}?subject=New%20project%20inquiry`}>Email me</a><a className="btn btn-g" href="#quote">Price it first</a></div>
-        <button className="copy" onClick={copy}>{copied ? 'Copied' : `Copy ${EMAIL}`}</button>
+        <footer className="end"><button className="copy" onClick={copy}>{copied ? 'Copied' : `Copy ${EMAIL}`}</button><a href={GITHUB} target="_blank" rel="noopener">GitHub</a><span>© {new Date().getFullYear()} FreeNation Softwares</span></footer>
       </div>
-      <footer className="wrap foot"><span>© {new Date().getFullYear()} FreeNation Softwares</span><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></footer>
     </section>
   );
 }

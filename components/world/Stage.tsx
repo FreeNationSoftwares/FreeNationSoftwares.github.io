@@ -7,17 +7,17 @@ import * as THREE from 'three';
 import { worlds } from '@/lib/worlds';
 import { WORLDS } from './worlds';
 import Pile from './Pile';
-import type { Act } from './kit';
+import { Live, type Act } from './kit';
 
 /* one studio light set-up for the whole site */
 function Studio({ shadows }: { shadows: boolean }) {
   return (
     <>
-      <hemisphereLight args={['#ffffff', '#8f86b8', 0.75]} />
-      <directionalLight position={[3.4, 6.5, 5.2]} intensity={2.3} castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}><orthographicCamera attach="shadow-camera" args={[-4.4, 4.4, 4.4, -4.4, 0.5, 18]} /></directionalLight>
+      <hemisphereLight args={['#ffffff', '#8078b0', 0.55]} />
+      <directionalLight position={[3.4, 6.5, 5.2]} intensity={2.65} castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}><orthographicCamera attach="shadow-camera" args={[-4.4, 4.4, 4.4, -4.4, 0.5, 18]} /></directionalLight>
       <directionalLight position={[-5, 2.5, -2]} intensity={0.9} />
       <Environment resolution={128} frames={1}>
-        <color attach="background" args={['#7d7a90']} />
+        <color attach="background" args={['#6f6c84']} />
         <Lightformer form="rect" intensity={3.4} position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[8, 5, 1]} />
         <Lightformer form="rect" intensity={2.2} position={[-6, 1.5, 2]} rotation-y={Math.PI / 2} scale={[5, 4, 1]} />
         <Lightformer form="rect" intensity={1.8} position={[6, 1, 3]} rotation-y={-Math.PI / 2} scale={[3, 5, 1]} />
@@ -32,36 +32,52 @@ function usePlace() {
   return useMemo(() => { const a = size.width / size.height, H = 2 * 12 * Math.tan((15 * Math.PI) / 180), W = H * a; return a > 1.05 ? { x: W * 0.2, y: -0.1, s: Math.min(1.26, (W * 0.5) / 4.3), wide: true } : { x: 0, y: H * 0.15, s: Math.min(1.1, (W * 1.0) / 4.45), wide: false }; }, [size]);
 }
 
-export type Drive = { p: number; on: boolean; acts: Act[]; seen: number };
+/* p: which world is in front (eased). i/edge: raw scroll, the colour boundary in px from the top */
+export type Drive = { i: number; edge: number; p: number; on: boolean; acts: Act[]; seen: number };
 
-function World({ i, drive, place }: { i: number; drive: React.RefObject<Drive>; place: ReturnType<typeof usePlace> }) {
-  const { C, s, y, ry, rx } = WORLDS[worlds[i].id], g = useRef<THREE.Group>(null!), body = useRef<THREE.Group>(null!), act = useRef<Act>(drive.current.acts[i]);
-  const [near, setNear] = useState(false);
+function World({ i, drive, place, load, warm }: { i: number; drive: React.RefObject<Drive>; place: ReturnType<typeof usePlace>; load: boolean; warm: React.RefObject<number> }) {
+  const { C, s, y, ry, rx } = WORLDS[worlds[i].id], g = useRef<THREE.Group>(null!), body = useRef<THREE.Group>(null!), act = useRef<Act>(drive.current.acts[i]), live = useRef(false), age = useRef(0);
+  const [near, setNear] = useState(false), up = load || near;
   useFrame((st) => {
     const d = i + 1 - drive.current.p, vis = Math.abs(d) < 0.98;
-    if (Math.abs(d) < 1.6 !== near) setNear(Math.abs(d) < 1.6);
-    g.current.visible = vis; if (!vis) return;
+    if (!near && Math.abs(d) < 1.6) setNear(true);
+    // right after loading, draw it once into a single pixel: that uploads everything before anyone scrolls here
+    if (up && age.current < 4 && ++age.current === 4 && !vis) { g.current.visible = true; g.current.position.set(0, 0, 0); g.current.scale.setScalar(0.5); live.current = true; warm.current = i; return; }
+    live.current = vis; g.current.visible = vis; if (!vis) return;
     // worlds ride on a big wheel: they come up from below, turn to face you, and roll away over the top
-    const R = 9.5, a = d * 0.64, side = place.wide ? (i % 2 ? -1 : 1) : 1;
-    g.current.position.set(place.x * side * (1 - Math.abs(d) * 0.35), place.y - Math.sin(a) * R, (Math.cos(a) - 1) * R); g.current.rotation.x = a * 0.75; g.current.scale.setScalar(place.s);
-    body.current.rotation.y = ry + d * 1.7 + st.pointer.x * 0.32; body.current.rotation.x = rx - st.pointer.y * 0.1;
+    const R = 9.5, a = d * 0.64, side = place.wide ? (i % 2 ? -1 : 1) : 1, t = st.clock.elapsedTime;
+    g.current.position.set(place.x * side * (1 - Math.abs(d) * 0.35), place.y - Math.sin(a) * R + Math.sin(t * 0.9 + i) * 0.045, (Math.cos(a) - 1) * R); g.current.rotation.x = a * 0.75; g.current.scale.setScalar(place.s);
+    body.current.rotation.y = ry + d * 1.7 + st.pointer.x * 0.32 + Math.sin(t * 0.35 + i) * 0.07; body.current.rotation.x = rx - st.pointer.y * 0.1;
   });
-  return <group ref={g} visible={false}><group ref={body} position-y={y * s} scale={s}>{near && <C act={act} />}</group></group>;
+  return <group ref={g} visible={false}><Live.Provider value={live}><group ref={body} position-y={y * s} scale={s}>{up && <C act={act} />}</group></Live.Provider></group>;
+}
+
+/* two flat colours with a soft arch between them, exactly where one section ends and the next begins */
+function Sky({ drive, cols }: { drive: React.RefObject<Drive>; cols: THREE.Color[] }) {
+  const m = useMemo(() => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { a: { value: cols[0] }, b: { value: cols[1] }, e: { value: 0 }, w: { value: 1 } },
+    vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy * 2., 1., 1.); }',
+    fragmentShader: 'uniform vec3 a, b; uniform float e, w; varying vec2 u; void main(){ float x = u.x * 2. - 1., k = sin(clamp(e, 0., 1.) * 3.1416) * .085 * (1. - x * x), l = e + k; gl_FragColor = vec4(mix(b, a, e <= 0. ? 1. : smoothstep(l - w, l + w, u.y)), 1.);\n#include <colorspace_fragment>\n}' }), [cols]);
+  useFrame(({ size }) => { const D = drive.current, i = Math.min(cols.length - 2, D.i); m.uniforms.a.value = cols[i]; m.uniforms.b.value = cols[i + 1]; m.uniforms.e.value = Math.max(0, 1 - D.edge / size.height); m.uniforms.w.value = 0.8 / size.height; });
+  return <mesh material={m} renderOrder={-1000} frustumCulled={false}><planeGeometry args={[1, 1]} /></mesh>;
 }
 
 function Wheel({ drive, shadows, onAct }: { drive: React.RefObject<Drive>; shadows: boolean; onAct: (i: number) => void }) {
-  const place = usePlace(), { scene, size } = useThree(), pile = useRef<THREE.Group>(null!), live = useRef(true), again = useRef(false), drop = useRef(0);
+  const place = usePlace(), { size } = useThree(), pile = useRef<THREE.Group>(null!), live = useRef(true), again = useRef(false), drop = useRef(0), warm = useRef(-1), n = useRef(0);
   const cols = useMemo(() => ['#5b41f5', ...worlds.map((w) => w.bg), '#5b41f5'].map((c) => new THREE.Color(c)), []);
-  const bg = useMemo(() => { const c = cols[0].clone(); scene.background = c; return c; }, [scene, cols]);
   const [count, sc] = size.width < 760 ? [18, 0.72] : [34, 1.16];
-  useFrame((_, dt) => {
+  // load the other worlds one by one while the visitor is still looking at the pile
+  const [ready, setReady] = useState(0);
+  useEffect(() => { if (ready >= worlds.length) return; const h = setTimeout(() => setReady(ready + 1), ready ? 260 : 900); return () => clearTimeout(h); }, [ready]);
+  useFrame(({ gl, scene, camera }, dt) => {
     const D = drive.current, p = D.p, end = worlds.length + 1; D.acts.forEach((a) => { a.t += Math.min(dt, 0.06); });
-    const k = Math.min(cols.length - 1.001, Math.max(0, p)), i = Math.floor(k), f = k - i, e = Math.min(1, Math.max(0, (f - 0.3) / 0.4)); bg.lerpColors(cols[i], cols[i + 1], e * e * (3 - 2 * e));
     const late = p > end - 0.5; live.current = p < 0.8 || late; pile.current.visible = p < 0.95 || late; pile.current.position.y = late ? 0 : p * 6.5; pile.current.rotation.x = late ? 0 : -p * 0.5; if (late !== again.current) { again.current = late; if (late) drop.current++; }
     // arriving somewhere plays its trick once
-    const n = Math.round(p); if (n !== D.seen && Math.abs(p - n) < 0.16) { D.seen = n; if (n > 0 && n <= worlds.length && D.acts[n - 1].t > 90) onAct(n - 1); }
+    const k = Math.round(p); if (k !== D.seen && Math.abs(p - k) < 0.16) { D.seen = k; if (k > 0 && k <= worlds.length && D.acts[k - 1].t > 90) onAct(k - 1); }
+    // shadows at half rate look the same and cost half
+    gl.shadowMap.autoUpdate = false; if (n.current++ % 2 === 0) gl.shadowMap.needsUpdate = true;
+    if (warm.current >= 0) { warm.current = -1; const v = pile.current.visible; pile.current.visible = false; gl.setScissorTest(true); gl.setScissor(0, 0, 1, 1); gl.shadowMap.needsUpdate = true; gl.render(scene, camera); gl.setScissorTest(false); gl.shadowMap.needsUpdate = true; pile.current.visible = v; }
   });
-  return <><Studio shadows={shadows} /><group ref={pile}><group scale={sc}><Pile live={live} count={count} scale={sc} drop={drop} /></group></group>{worlds.map((w, i) => <World key={w.id} i={i} drive={drive} place={place} />)}</>;
+  return <><Studio shadows={shadows} /><Sky drive={drive} cols={cols} /><group ref={pile}><group scale={sc}><Pile live={live} count={count} scale={sc} drop={drop} /></group></group>{worlds.map((w, i) => <World key={w.id} i={i} drive={drive} place={place} load={i < ready} warm={warm} />)}</>;
 }
 
 /* `flat` colours: neutral tone mapping keeps the brand colours true */

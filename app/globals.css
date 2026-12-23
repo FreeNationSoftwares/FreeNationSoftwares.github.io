@@ -6,7 +6,8 @@
   --text: #fff; --mute: #c5bdec; --dim: #a79fd4; --a: #6d56ff; --ink: #fff; --bg: #5b41f5;
   --big: "Gabarito Variable", system-ui, sans-serif; --sans: "Geist Variable", system-ui, -apple-system, sans-serif; --mono: "Geist Mono Variable", ui-monospace, monospace;
 }
-html { background: var(--v); scroll-behavior: smooth; }
+html { background: var(--v); }
+html.lenis, html.lenis body { height: auto; } .lenis.lenis-stopped { overflow: clip; }
 body { color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ::selection { background: #ffc53a; color: #150c3f; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 8px; }
@@ -31,7 +32,7 @@ button { cursor: pointer; } img { max-width: 100%; height: auto; display: block;
 .hero .row { display: flex; align-items: center; gap: 18px 28px; flex-wrap: wrap; margin-top: clamp(18px, 2.6vh, 30px); } .hero p { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; max-width: 36ch; margin-right: auto; } .hero .row div { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* a world */
-.w { height: 135vh; height: 135svh; background: var(--bg); color: var(--ink); } .live .w, .live .hero, .live .bye { background: none; }
+.w { cursor: pointer; height: 135vh; height: 135svh; background: var(--bg); color: var(--ink); } .live .w, .live .hero, .live .bye { background: none; }
 .w .in > .wrap { height: 100%; display: flex; align-items: center; } .w:nth-child(odd) .in > .wrap { justify-content: flex-end; } @media (min-width: 801px) and (min-aspect-ratio: 21/20) { .w:nth-child(odd) .tx { width: min(44%, 540px); } }
 .w .tx { width: min(46%, 560px); display: grid; justify-items: start; gap: 18px; } .w h2, .case h1 { font: 800 clamp(52px, 7.2vw, 118px)/.9 var(--big); letter-spacing: -.045em; margin-left: -.03em; } .w p { font-size: clamp(18px, 1.55vw, 22px); line-height: 1.42; max-width: 34ch; text-wrap: pretty; }
 .w .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; } .w .st { font-weight: 600; }
@@ -74,7 +75,7 @@ button { cursor: pointer; } img { max-width: 100%; height: auto; display: block;
 
 /* goodbye */
 .bye { min-height: 100vh; min-height: 100svh; position: relative; background: var(--v); } .bye > .wrap { position: relative; z-index: 2; padding-top: clamp(96px, 14vh, 150px); display: grid; gap: 22px; justify-items: start; pointer-events: none; } .bye a, .bye button { pointer-events: auto; } .bye .h1 { font-size: clamp(46px, 8vw, 132px); } .bye p { font-size: clamp(18px, 1.5vw, 21px); } .bye .acts { display: flex; gap: 10px; flex-wrap: wrap; } .copy { text-align: left; min-height: 44px; font-weight: 500; overflow-wrap: anywhere; } .copy:hover { text-decoration: underline; }
-.bye > .foot { position: absolute; padding-top: 0; pointer-events: auto; z-index: 2; inset: auto 0 18px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; text-shadow: 0 1px 10px var(--v); }
+.bye .end { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; font-weight: 500; } .bye .end a { display: inline-flex; align-items: center; min-height: 44px; } .bye .end a:hover { text-decoration: underline; }
 
 /* project page */
 .case { background: var(--bg); color: var(--ink); min-height: 100vh; } .case-top { position: relative; height: 100vh; height: 100svh; } .show { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; } .show.in { opacity: 1; }
@@ -146,5 +147,6 @@ button { cursor: pointer; } img { max-width: 100%; height: auto; display: block;
  
 /* demo cards on project pages */
 .dm { border-radius: 36px; color: #fff; --ink: #fff; } .dm-c { max-width: 560px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } @view-transition { navigation: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } @view-transition { navigation: none; } }
 .sc-s canvas { background: none; max-width: none; margin: 0; border-radius: 0; cursor: default; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }

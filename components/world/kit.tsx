@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import type { ThreeElements } from '@react-three/fiber';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { useFrame, type RenderCallback, type ThreeElements } from '@react-three/fiber';
 
 /* shared materials and shapes. Everything on the site is built from these few pieces. */
 export type Act = { t: number }; // seconds since the world's button was pressed, 999 = idle
@@ -14,6 +15,35 @@ export const seg = (t: number, a: number, b: number) => c01((t - a) / (b - a));
 export const soft = (t: number) => t * t * (3 - 2 * t);
 export const outBack = (t: number) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 export const hash = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* worlds that are off screen stay loaded but do no work */
+export const Live = createContext<React.RefObject<boolean>>({ current: true });
+export function useTick(f: RenderCallback) { const on = useContext(Live); useFrame((s, dt, x) => { if (on.current) f(s, dt, x); }); }
+
+/* Draws everything inside as one mesh per material. Only for parts that never move against each other.
+   `k` names the result, so copies share it. */
+type Part = { g: THREE.BufferGeometry; m: THREE.Material };
+const baked = new Map<string, Part[]>();
+export function Bake({ k, children, ...p }: { k: string; children: React.ReactNode } & ThreeElements['group']) {
+  const ref = useRef<THREE.Group>(null!), [parts, setParts] = useState(() => baked.get(k));
+  useLayoutEffect(() => {
+    if (parts) return;
+    if (!baked.has(k)) {
+      const by = new Map<THREE.Material, THREE.BufferGeometry[]>();
+      const walk = (o: THREE.Object3D, M: THREE.Matrix4) => o.children.forEach((c) => {
+        c.updateMatrix(); const W = M.clone().multiply(c.matrix), q = c as THREE.Mesh;
+        if (q.isMesh) {
+          const g = new THREE.BufferGeometry(), n = q.geometry.attributes.position.count; g.setAttribute('position', q.geometry.attributes.position.clone()); g.setAttribute('normal', q.geometry.attributes.normal.clone()); g.setAttribute('uv', q.geometry.attributes.uv?.clone() ?? new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
+          g.setIndex(q.geometry.index ? q.geometry.index.clone() : Array.from({ length: n }, (_, i) => i)); g.applyMatrix4(W); const m = q.material as THREE.Material; by.set(m, [...(by.get(m) ?? []), g]);
+        }
+        walk(c, W);
+      });
+      walk(ref.current, new THREE.Matrix4()); baked.set(k, [...by].map(([m, l]) => ({ m, g: l.length > 1 ? mergeGeometries(l)! : l[0] })));
+    }
+    setParts(baked.get(k));
+  }, [k, parts]);
+  return <group ref={ref} {...p}>{parts ? parts.map((x, i) => <mesh key={i} geometry={x.g} material={x.m} castShadow={!x.m.transparent} receiveShadow />) : children}</group>;
+}
 
 type MO = { r?: number; m?: number; e?: number; o?: number; side?: THREE.Side; map?: THREE.Texture; flat?: boolean };
 const mats = new Map<string, THREE.MeshStandardMaterial>();
@@ -55,16 +85,16 @@ export function Coin({ s = 1, c = '#ffc53a', d = '#c97f0a', sign = 'F', ...p }: 
   const face = useMemo(() => mat('#ffffff', { r: 0.3, m: 0.35, map: label(sign, 256, 256, 170, d, c) }), [sign, c, d]);
   const body = mat(c, { r: 0.26, m: 0.45 });
   return (
-    <group {...p}><group scale={s}>
+    <group {...p}><Bake k={`coin${c}${d}${sign}`} scale={s}>
       <Puck a={[0.5, 0.13]} bv={0.03} m={body} />
       <Ring a={[0.42, 0.028]} m={body} rotation-x={Math.PI / 2} position-y={0.066} still /><Ring a={[0.42, 0.028]} m={body} rotation-x={Math.PI / 2} position-y={-0.066} still />
       <mesh geometry={geo('coinface', () => new THREE.CircleGeometry(0.4, 48))} material={face} rotation-x={-Math.PI / 2} position-y={0.068} receiveShadow />
       <mesh geometry={geo('coinface', () => new THREE.CircleGeometry(0.4, 48))} material={face} rotation-x={Math.PI / 2} position-y={-0.068} />
-    </group></group>
+    </Bake></group>
   );
 }
 
-export const Island = ({ c, side, R = 2 }: { c: string; side: string; R?: number }) => <><Puck a={[R, 0.24]} bv={0.09} m={mat(c, { r: 0.7 })} position-y={-0.12} /><Puck a={[R * 0.94, 0.3]} bv={0.12} m={mat(side, { r: 0.75 })} position-y={-0.36} /></>;
+export const Island = ({ c, side, R = 2 }: { c: string; side: string; R?: number }) => <Bake k={`isl${c}${R}`}><Puck a={[R, 0.24]} bv={0.09} m={mat(c, { r: 0.7 })} position-y={-0.12} /><Puck a={[R * 0.94, 0.3]} bv={0.12} m={mat(side, { r: 0.75 })} position-y={-0.36} /></Bake>;
 
 /* a folded paper plane, nose towards +x */
 export const planeGeo = () => geo('plane', () => {

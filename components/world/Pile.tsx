@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-import { Coin, Plane, geo, hash, mat, starGeo } from './kit';
+import { Live, Coin, Plane, geo, hash, mat, starGeo } from './kit';
 import { Bat, Bottle, CricketBall, Drone, House, Lock, News, Planet, Shield, Tablet } from './objects';
 
 /* every product as one toy: [what to draw, half size of its physics box (one number = ball)] */
@@ -42,10 +42,12 @@ export default function Pile({ live, count, scale, drop }: { live: React.RefObje
   const { camera, size } = useThree();
   const g = useRef<(THREE.Group | null)[]>([]), root = useRef<THREE.Group>(null!), dropped = useRef(0);
   const vis = useMemo(() => { const c = camera as THREE.PerspectiveCamera, h = (2 * 12 * Math.tan((c.fov * Math.PI) / 360)) / scale; return { h, w: h * (size.width / size.height) }; }, [camera, size, scale]);
+  // the canvas also covers the strip behind a phone's address bar; the pile should stand above it
+  const under = useMemo(() => Math.max(0, (size.height - innerHeight) / size.height) * vis.h, [size, vis]);
   const sim = useMemo(() => {
     const w = new CANNON.World({ gravity: new CANNON.Vec3(0, -13, 0) }); w.allowSleep = true; w.defaultContactMaterial.friction = 0.35; w.defaultContactMaterial.restitution = 0.32; (w.solver as CANNON.GSSolver).iterations = 8;
     const wall = (x: number, y: number, z: number, rx: number, ry: number) => { const b = new CANNON.Body({ type: CANNON.Body.STATIC, shape: new CANNON.Plane() }); b.position.set(x, y, z); b.quaternion.setFromEuler(rx, ry, 0); w.addBody(b); };
-    const X = vis.w / 2, floor = -vis.h / 2 + 0.3; wall(0, floor, 0, -Math.PI / 2, 0); wall(-X, 0, 0, 0, Math.PI / 2); wall(X, 0, 0, 0, -Math.PI / 2); wall(0, 0, -1.15, 0, 0); wall(0, 0, 1.15, 0, Math.PI);
+    const X = vis.w / 2, floor = -vis.h / 2 + 0.3 + under; wall(0, floor, 0, -Math.PI / 2, 0); wall(-X, 0, 0, 0, Math.PI / 2); wall(X, 0, 0, 0, -Math.PI / 2); wall(0, 0, -1.15, 0, 0); wall(0, 0, 1.15, 0, Math.PI);
     const bodies = PICK(count).map(([, s], i) => {
       const shape = typeof s === 'number' ? new CANNON.Sphere(s) : new CANNON.Box(new CANNON.Vec3(...s));
       const b = new CANNON.Body({ mass: 1, shape, linearDamping: 0.12, angularDamping: 0.22, sleepSpeedLimit: 0.18, sleepTimeLimit: 0.6 });
@@ -53,7 +55,7 @@ export default function Pile({ live, count, scale, drop }: { live: React.RefObje
     });
     const hand = new CANNON.Body({ type: CANNON.Body.KINEMATIC, shape: new CANNON.Sphere(0.55) }); hand.position.set(0, 50, 0); w.addBody(hand);
     return { w, bodies, hand };
-  }, [vis, count]);
+  }, [vis, count, under]);
   useEffect(() => {
     const at = (e: PointerEvent) => new CANNON.Vec3(((e.clientX / innerWidth) - 0.5) * vis.w, -((e.clientY / innerHeight) - 0.5) * vis.h, 0);
     let last = 0, idle = 0;
@@ -75,5 +77,5 @@ export default function Pile({ live, count, scale, drop }: { live: React.RefObje
     sim.w.step(1 / 60, Math.min(dt, 0.05), 3);
     sim.bodies.forEach((b, i) => { const o = g.current[i]; if (!o) return; if (b.position.y < -vis.h) { b.position.set(0, vis.h / 2 + 1, 0); b.velocity.setZero(); } o.position.copy(b.position as any); o.quaternion.copy(b.quaternion as any); });
   });
-  return <group ref={root}>{PICK(count).map(([T], i) => <group key={i} ref={(x) => { g.current[i] = x; }} position-y={99}>{T()}</group>)}<mesh geometry={geo('hfloor', () => new THREE.PlaneGeometry(40, 8))} rotation-x={-Math.PI / 2} position={[0, -vis.h / 2 + 0.28, 0]} receiveShadow><shadowMaterial opacity={0.28} /></mesh></group>;
+  return <Live.Provider value={live}><group ref={root}>{PICK(count).map(([T], i) => <group key={i} ref={(x) => { g.current[i] = x; }} position-y={99}>{T()}</group>)}<mesh geometry={geo('hfloor', () => new THREE.PlaneGeometry(40, 8))} rotation-x={-Math.PI / 2} position={[0, -vis.h / 2 + 0.28 + under, 0]} receiveShadow><shadowMaterial opacity={0.3} /></mesh></group></Live.Provider>;
 }
