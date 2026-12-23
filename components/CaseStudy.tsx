@@ -16,7 +16,7 @@ export default function CaseStudy({ id }: { id: string }) {
       <main>
         <section className="wrap case-hero">
           <a href="/#work" className="back">← All work</a>
-          <h1 className="case-h1">{p.name}</h1>
+          <h1 className="case-h1" data-vt style={{ viewTransitionName: 'title' }}>{p.name}</h1>
           <div className="case-in">
             <p className="case-d">{p.desc}</p>
             <div className="case-m">
@@ -35,7 +35,7 @@ export default function CaseStudy({ id }: { id: string }) {
           {p.cat[0] !== 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
           {rows.map((r) => (
             <div key={r[0]} className={`g-p g-m ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
-              {r.map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} />)}
+              {r.map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} eager={r === rows[0]} />)}
             </div>
           ))}
           {p.cat[0] === 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}

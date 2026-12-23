@@ -16,7 +16,30 @@ export function Effects() {
     const mo = new MutationObserver(watch);
     mo.observe(document.body, { childList: true, subtree: true });
 
-    return () => { io.disconnect(); mo.disconnect(); };
+    // the page takes on the colour of the project in the middle of the screen
+    const seen = new Set<HTMLElement>();
+    const tone = new IntersectionObserver((es) => {
+      es.forEach((e) => { const el = e.target as HTMLElement; if (e.isIntersecting) seen.add(el); else seen.delete(el); });
+      const el = [...seen][0];
+      if (el) document.body.style.setProperty('--amb', el.dataset.tint!); else document.body.style.removeProperty('--amb');
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll<HTMLElement>('[data-tint]').forEach((el) => tone.observe(el));
+
+    // the picture and title you click travel to the next page (browsers with cross-page view transitions)
+    const pick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest?.<HTMLElement>('a[href^="/work/"]');
+      if (!a) return;
+      const shot = a.querySelector<HTMLElement>('.wide, .ph'), name = a.querySelector<HTMLElement>('h3, b');
+      if (!shot || !name) return;
+      document.querySelectorAll<HTMLElement>("[data-vt], .gal > :first-child .wide, .gal > :first-child .ph").forEach((el) => { el.style.viewTransitionName = 'none'; });
+      shot.style.viewTransitionName = 'shot'; name.style.viewTransitionName = 'title';
+    };
+    document.addEventListener('click', pick);
+    // coming back with the browser's back button: drop the names again
+    const back = (e: PageTransitionEvent) => { if (e.persisted) document.querySelectorAll<HTMLElement>('a[href^="/work/"] [style*="view-transition-name"]').forEach((el) => { el.style.viewTransitionName = ''; }); };
+    window.addEventListener('pageshow', back);
+
+    return () => { io.disconnect(); mo.disconnect(); tone.disconnect(); document.removeEventListener('click', pick); window.removeEventListener('pageshow', back); };
   }, []);
   return null;
 }

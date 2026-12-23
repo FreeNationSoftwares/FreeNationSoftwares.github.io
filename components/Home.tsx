@@ -5,23 +5,38 @@ import { projects, statusText, EMAIL, type Project } from '@/lib/projects';
 import { Phone, Wide } from './Screens';
 import Cricket from './Cricket';
 import Checkout from './Checkout';
+import Forward from './Forward';
+import dynamic from 'next/dynamic';
+
+const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
 
 const get = (id: string) => projects.find((p) => p.id === id)!;
 
 /* ---------- playable demos ---------- */
 export function Play() {
+  const [war, setWar] = useState(false);
   return (
     <section id="play" className="sec">
       <div className="wrap">
         <div className="sec-head rv">
           <h2 className="h2">Don&apos;t take my word for it. Play.</h2>
-          <p className="lead">Two pieces of my products, running right here in your browser.</p>
+          <p className="lead">Pieces of my own products, running right here in your browser.</p>
         </div>
         <div className="play">
           <div className="rv"><Cricket /><h3>Bouncer AI</h3><p>Swing as the ball reaches the bat. Fans see this animation in the app when a real ball is bowled.</p></div>
           <div className="rv"><Checkout /><h3>Cryptora</h3><p>Go through a crypto payment from start to finish, the way a shop&apos;s customer would.</p></div>
+          <div className="rv span">
+            <div className="dm dm-l">
+              <div><strong>This game puts drones in your room.<br />Or on this page.</strong><button className="dm-b" onClick={() => setWar(true)}>Release the drones</button><small>About 30 seconds. The page survives, I promise.</small></div>
+              <img src="/play/lb_ship.webp" className="ship" width={640} height={420} alt="" loading="lazy" />
+              <i className="dr a" /><i className="dr b" /><i className="dr c" />
+            </div>
+            <h3>LaserBlitz AR</h3><p>In the app they fly around your real room through the camera. Same drones, same ship, same rifle.</p>
+          </div>
+          <div className="rv span"><Forward /><h3>AutoForward AI</h3><p>Write a post, flip the switches and see what the bot delivers.</p></div>
         </div>
       </div>
+      {war && <Invasion onClose={() => setWar(false)} />}
     </section>
   );
 }
@@ -38,7 +53,7 @@ function Label({ p }: { p: Project }) {
 
 function Panel({ p, full }: { p: Project; full?: boolean }) {
   return (
-    <a href={`/work/${p.id}/`} className={`pj rv ${full ? 'full' : ''}`}>
+    <a href={`/work/${p.id}/`} className={`pj rv ${full ? 'full' : ''}`} data-tint={p.tint}>
       <div className={`pj-v ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
         {full && p.wide
           ? <><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /><div className="over"><Phone shot={p.shots![0]} alt={`${p.name} on a phone`} w={210} /></div></>
@@ -52,7 +67,7 @@ function Panel({ p, full }: { p: Project; full?: boolean }) {
 /* a full-width row of phones, for the game */
 function Lineup({ p }: { p: Project }) {
   return (
-    <a href={`/work/${p.id}/`} className="pj rv full">
+    <a href={`/work/${p.id}/`} className="pj rv full" data-tint={p.tint}>
       <div className="pj-v line" style={{ background: p.tint }}>
         {p.shots!.slice(0, 5).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={230} />)}
       </div>
@@ -82,7 +97,7 @@ export function Work() {
         </div>
         <div className="mini" role="list" aria-label="More projects">
           {MORE.map(get).map((p) => (
-            <a key={p.id} role="listitem" href={`/work/${p.id}/`} className="pj rv">
+            <a key={p.id} role="listitem" href={`/work/${p.id}/`} className="pj rv" data-tint={p.tint}>
               <div className={`pj-v ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Phone shot={p.shots![0]} alt={`${p.name} screen`} w={210} /></div>
               <Label p={p} />
             </a>
