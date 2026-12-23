@@ -14,14 +14,6 @@ export type Project = {
   stack: string[];
   links: { label: string; href: string }[];
   metric?: { v: string; l: string }[];
-  /* real product screens in /public/shots: phones and desktop views */
-  shots?: string[];
-  wide?: string[];
-  /* one line under the gallery when the screens are not plain captures of the product */
-  note?: string;
-  /* panel colour behind the screens; `lt` = light panel */
-  tint: string;
-  lt?: boolean;
 };
 
 export const EMAIL = 'FreeNationSoftwares@gmail.com';
@@ -30,10 +22,6 @@ export const GITHUB = 'https://github.com/FreeNationSoftwares';
 export const projects: Project[] = [
   {
     id: 'unpass',
-    tint: '#312e81',
-    shots: ['unpass-1', 'unpass-2', 'unpass-3'],
-    wide: ['unpass-d1'],
-    note: 'App screens are previews drawn from the app’s own design, with a sample file.',
     cat: ['apps', 'web'],
     name: 'Unpass',
     kind: 'Privacy-first PDF & photo toolkit',
@@ -57,9 +45,6 @@ export const projects: Project[] = [
   },
   {
     id: 'cryptora',
-    tint: '#2a1670',
-    shots: ['cryptora-1', 'cryptora-3', 'cryptora-2'],
-    wide: ['cryptora-d1', 'cryptora-d2'],
     cat: ['crypto', 'web'],
     name: 'Cryptora',
     kind: 'Crypto payment gateway',
@@ -79,9 +64,6 @@ export const projects: Project[] = [
   },
   {
     id: 'autoforward',
-    tint: '#1b2a8f',
-    shots: ['autoforward-1', 'autoforward-2', 'autoforward-3', 'autoforward-4'],
-    note: 'The bot’s Mini App, shown with its built-in sample data.',
     cat: ['telegram'],
     name: 'AutoForward AI',
     kind: 'Telegram auto-forwarding SaaS',
@@ -98,9 +80,6 @@ export const projects: Project[] = [
   },
   {
     id: 'rugguard',
-    tint: '#5c4a08',
-    shots: ['rugguard-1', 'rugguard-2', 'rugguard-3'],
-    note: 'Previews from RugGuard’s earlier Android design, with sample data. The live version runs inside Telegram.',
     cat: ['crypto', 'telegram'],
     name: 'RugGuard',
     kind: 'Crypto scam checker + whale tracker',
@@ -117,9 +96,6 @@ export const projects: Project[] = [
   },
   {
     id: 'jyotara',
-    tint: '#2b1a78',
-    shots: ['jyotara-1', 'jyotara-2'],
-    note: 'Preview screens made with the app’s own artwork.',
     cat: ['apps'],
     name: 'Jyotara',
     kind: 'AI astrology & kundli',
@@ -136,8 +112,6 @@ export const projects: Project[] = [
   },
   {
     id: 'bouncer',
-    tint: '#0f4a30',
-    shots: ['bouncer-1', 'bouncer-2', 'bouncer-3', 'bouncer-4'],
     cat: ['apps'],
     name: 'Bouncer AI',
     kind: 'Cricket live line app',
@@ -154,9 +128,6 @@ export const projects: Project[] = [
   },
   {
     id: 'laserblitz',
-    tint: '#3a1a63',
-    shots: ['laserblitz-2', 'laserblitz-1', 'laserblitz-4', 'laserblitz-3', 'laserblitz-6', 'laserblitz-5'],
-    note: 'Screens from the game’s own test runs, with a rendered room in place of the camera picture.',
     cat: ['apps'],
     name: 'LaserBlitz AR',
     kind: 'AR laser tag game',
@@ -173,10 +144,6 @@ export const projects: Project[] = [
   },
   {
     id: 'cryptotax',
-    tint: '#cfd6ff',
-    lt: true,
-    shots: ['cryptotax-1', 'cryptotax-2', 'cryptotax-3'],
-    note: 'Design previews with sample numbers.',
     cat: ['crypto', 'apps'],
     name: 'Crypto Tax',
     kind: 'Crypto tax + portfolio tracker',
@@ -193,9 +160,6 @@ export const projects: Project[] = [
   },
   {
     id: 'sillage',
-    tint: '#4a2414',
-    shots: ['sillage-1', 'sillage-2', 'sillage-3'],
-    wide: ['sillage-d2', 'sillage-d1'],
     cat: ['web'],
     name: 'Sillage',
     kind: 'Luxury perfume e-commerce',
@@ -212,10 +176,6 @@ export const projects: Project[] = [
   },
   {
     id: 'dewra',
-    tint: '#f3dcc6',
-    lt: true,
-    shots: ['dewra-1', 'dewra-2'],
-    wide: ['dewra-d1'],
     cat: ['web'],
     name: 'Dewra',
     kind: 'Glutathione glow-supplement store',
@@ -232,10 +192,6 @@ export const projects: Project[] = [
   },
   {
     id: 'autopost',
-    tint: '#14402a',
-    shots: ['autopost-1'],
-    wide: ['autopost-d1'],
-    note: 'Illustration of one run, with a sample post.',
     cat: ['crypto'],
     name: 'AutoPost Engine',
     kind: 'AI news-to-post automation',
@@ -252,9 +208,6 @@ export const projects: Project[] = [
   },
   {
     id: 'shine',
-    tint: '#1b2f5e',
-    shots: ['shine-1', 'shine-2', 'shine-3'],
-    wide: ['shine-d1'],
     cat: ['web'],
     name: 'Shine Society',
     kind: 'Booking & lead-gen website',

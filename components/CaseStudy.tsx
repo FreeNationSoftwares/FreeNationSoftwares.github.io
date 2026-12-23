@@ -1,62 +1,50 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { projects, statusText } from '@/lib/projects';
-import { Phone, Wide } from './Screens';
-import { Nav, CTA, Effects } from './UI';
+import { worlds, worldOf } from '@/lib/worlds';
+import { fonts, canGL } from '@/lib/ready';
+import { Nav } from './Home';
+import type { Act } from './world/kit';
+
+const Solo = dynamic(() => import('./world/Stage').then((m) => m.Solo), { ssr: false });
+const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
+const Cricket = dynamic(() => import('./Cricket')), Checkout = dynamic(() => import('./Checkout')), Scan = dynamic(() => import('./Scan')), Forward = dynamic(() => import('./Forward'));
+/* working pieces of the real products */
+const TRY: Record<string, [string, React.ComponentType]> = { bouncer: ['Bat an over yourself', Cricket], cryptora: ['Be the customer for a minute', Checkout], rugguard: ['Scan a coin before you buy it', Scan], autoforward: ['Post something and see what comes out', Forward] };
 
 export default function CaseStudy({ id }: { id: string }) {
-  const i = projects.findIndex((p) => p.id === id);
-  const p = projects[i] ?? projects[0];
-  const next = projects[(i + 1) % projects.length];
-  const all = p.shots ?? [];
-  const rows = all.length > 4 ? [all.slice(0, 3), all.slice(3)] : [all];
+  const p = projects.find((x) => x.id === id)!, w = worldOf(id), i = worlds.indexOf(w), n = worlds[(i + 1) % worlds.length], np = projects.find((x) => x.id === n.id)!;
+  const act = useRef<Act>({ t: 999 }), [gl, setGl] = useState(false), [ready, setReady] = useState(false), [war, setWar] = useState(false), demo = TRY[id], game = id === 'laserblitz';
+  useEffect(() => { document.documentElement.style.background = w.bg; if (canGL()) fonts().then(() => setGl(true)); }, [w]);
+  useEffect(() => { if (!ready || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const h = setTimeout(() => { act.current.t = 0; }, 700); return () => clearTimeout(h); }, [ready]);
+  const Demo = demo?.[1];
   return (
-    <>
-      <Nav />
+    <div className="case" style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}>
+      <Nav bar={w.bg} />
       <main>
-        <section className="wrap case-hero">
-          <a href="/#work" className="back">← All work</a>
-          <h1 className="case-h1" data-vt style={{ viewTransitionName: 'title' }}>{p.name}</h1>
-          <div className="case-in">
-            <p className="case-d">{p.desc}</p>
-            <div className="case-m">
-              <dl>
-                <div><dt>Status</dt><dd className={`st-t s-${p.status}`}>{statusText[p.status]}</dd></div>
-                <div><dt>Platform</dt><dd>{p.plat}</dd></div>
-                <div><dt>Built with</dt><dd>{p.stack.join(', ')}</dd></div>
-                {p.metric?.map((m) => <div key={m.l}><dt>{m.l[0].toUpperCase() + m.l.slice(1)}</dt><dd>{m.v}</dd></div>)}
-              </dl>
-              {p.links.length > 0 && <div className="case-b">{p.links.map((l, k) => <a key={l.href} href={l.href} target="_blank" rel="noopener" className={`btn ${k ? 'btn-g' : 'btn-p'}`}>{l.label} ↗</a>)}</div>}
-            </div>
+        <section className="case-top">
+          <div className={`show ${ready ? 'in' : ''}`}>{gl && <Solo id={id} act={act} onReady={() => setReady(true)} />}</div>
+          <div className="wrap"><div className="tx">
+            <a href={`/#${id}`} className="back">All projects</a>
+            <h1>{p.name}</h1>
+            <p>{p.kind}. Drag the model to turn it.</p>
+            <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : (act.current.t = 0))}>{w.verb}</button>{p.links.map((l) => <a key={l.href} className="btn btn-g" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</div>
+          </div></div>
+        </section>
+        <div className="wrap case-b">
+          <p className="case-d">{p.desc}</p>
+          {Demo && <section><h2 className="h2" style={{ fontSize: 'clamp(32px, 4vw, 58px)', marginBottom: 28 }}>{demo[0]}</h2><Demo /></section>}
+          <div className="two">
+            <section><h2>The problem</h2><p>{p.challenge}</p><dl className="facts"><dt>Status</dt><dd>{statusText[p.status]}</dd><dt>Platform</dt><dd>{p.plat}</dd><dt>Built with</dt><dd>{p.stack.join(', ')}</dd>{p.metric?.map((m) => <div key={m.l} style={{ display: 'contents' }}><dt>{m.l[0].toUpperCase() + m.l.slice(1)}</dt><dd>{m.v}</dd></div>)}</dl></section>
+            <section><h2>What I {p.status === 'dev' ? 'am building' : 'built'}</h2><ul>{p.built.map((b) => <li key={b}>{b}</li>)}</ul></section>
           </div>
-        </section>
-
-        <section className="wrap gal">
-          {p.cat[0] !== 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
-          {rows.map((r) => (
-            <div key={r[0]} className={`g-p g-m ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
-              {r.map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} eager={r === rows[0]} />)}
-            </div>
-          ))}
-          {p.cat[0] === 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
-          {p.wide?.[1] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[1]} alt={`${p.name} on desktop`} /></div>}
-          {p.note && <p className="note">{p.note}</p>}
-        </section>
-
-        <section className="wrap case-body">
-          <div className="rv"><h2>The problem</h2><p>{p.challenge}</p></div>
-          <div className="rv"><h2>What I {p.status === 'dev' ? 'am building' : 'built'}</h2><ul>{p.built.map((b) => <li key={b}>{b}</li>)}</ul></div>
-        </section>
-
-        <div className="wrap">
-          <a href={`/work/${next.id}/`} className="next" style={{ background: next.tint }} data-lt={next.lt ? '' : undefined}>
-            <div><span>Next project</span><b>{next.name}</b><p>{next.kind}</p></div>
-            <div className="next-v">{next.shots?.slice(0, 2).map((s) => <Phone key={s} shot={s} w={200} />)}</div>
-          </a>
+          <a className="btn btn-p" style={{ justifySelf: 'start' }} href="/#contact">Build something like this with me</a>
+          <a className="next" href={`/work/${n.id}/`} style={{ ['--bg' as any]: n.bg, ['--ink' as any]: n.ink }}><div><span>Next</span><b>{np.name}</b></div><img src={`/toys/${n.id}.webp`} width={900} height={760} alt="" loading="lazy" /></a>
         </div>
-        <CTA />
       </main>
-      <Effects />
-    </>
+      {war && <Invasion onClose={() => setWar(false)} />}
+    </div>
   );
 }

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/gabarito';
+import '@fontsource-variable/bodoni-moda/wght.css';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import './globals.css';
@@ -15,15 +17,15 @@ export const metadata: Metadata = {
     images: [{ url: '/og.jpg', width: 1200, height: 630 }],
   },
   twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
-  icons: { icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237b6bff'/><path d='M20 46V18h24v7H28v5h14v7H28v9z' fill='%23fff'/></svg>" },
+  icons: { icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%235b41f5'/><path d='M20 46V18h24v7H28v5h14v7H28v9z' fill='%23fff'/></svg>" },
 };
 
-export const viewport: Viewport = { themeColor: '#07080a' };
+export const viewport: Viewport = { themeColor: '#5b41f5' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

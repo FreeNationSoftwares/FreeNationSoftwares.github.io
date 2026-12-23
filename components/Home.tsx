@@ -1,171 +1,131 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { projects, statusText, EMAIL, type Project } from '@/lib/projects';
-import { Phone, Wide } from './Screens';
-import Cricket from './Cricket';
-import Checkout from './Checkout';
-import Forward from './Forward';
-import Scan from './Scan';
-import Perfume from './Perfume';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { projects, statusText, EMAIL, GITHUB } from '@/lib/projects';
+import { worlds } from '@/lib/worlds';
+import { fonts, canGL } from '@/lib/ready';
+import type { Drive } from './world/Stage';
 
+const Stage = dynamic(() => import('./world/Stage'), { ssr: false });
 const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
-
 const get = (id: string) => projects.find((p) => p.id === id)!;
+const HERO = { bg: '#5b41f5', ink: '#ffffff' };
 
-/* ---------- playable demos ---------- */
-export function Play() {
-  const [war, setWar] = useState(false);
-  const [beat, setBeat] = useState(0);
-  // a shared score card links here with the score to beat
-  useEffect(() => { const n = Number(new URLSearchParams(location.search).get('beat')); if (Number.isInteger(n) && n > 0 && n < 100000) setBeat(n); }, []);
+export default function Home() {
+  const N = worlds.length, drive = useRef<Drive>({ p: 0, on: true, acts: worlds.map(() => ({ t: 999 })), seen: 0 });
+  const [gl, setGl] = useState(false), [ready, setReady] = useState(false), [cur, setCur] = useState(0), [war, setWar] = useState(false), [beat, setBeat] = useState(0);
+  const calm = useRef(false);
+
+  useEffect(() => {
+    calm.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const n = Number(new URLSearchParams(location.search).get('beat')); if (Number.isInteger(n) && n > 0 && n < 100000) setBeat(n);
+    if (canGL()) fonts().then(() => setGl(true));
+    // scroll position -> which world is in front. A world holds still while its section is pinned.
+    const el = [...document.querySelectorAll<HTMLElement>('[data-w]')], tx = el.map((e) => e.querySelector<HTMLElement>('.in')), root = document.documentElement;
+    let raf = 0, last = performance.now(), shown = -1;
+    const tick = (now: number) => {
+      const vh = innerHeight, r = el.map((e) => e.getBoundingClientRect()); let i = 0; r.forEach((b, k) => { if (b.top <= 1) i = k; });
+      const bye = r[N + 1].top < vh; let p = i + Math.min(1, Math.max(0, (vh - r[i].bottom) / vh)); if (i === N) p = bye ? N + 1 : Math.min(p, N + 0.98); if (bye) p = N + 1;
+      const D = drive.current, dt = Math.min(0.1, (now - last) / 1000); last = now;
+      D.p = calm.current || Math.abs(p - D.p) > 1.6 ? p : D.p + (p - D.p) * (1 - Math.exp(-dt * 11)); D.on = r[N].bottom > 0 || bye;
+      tx.forEach((t, k) => { if (t && k <= N) t.style.opacity = String(Math.max(0, 1 - Math.max(0, Math.abs(k - p) - 0.12) * 2.2)); });
+      const c = !bye && r[N].bottom < vh * 0.5 ? -1 : Math.round(p); if (c !== shown) { shown = c; setCur(c); const w = c > 0 && c <= N ? worlds[c - 1] : HERO; root.style.setProperty('--ink', w.ink); root.style.setProperty('--bg', w.bg); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  }, [N]);
+  useEffect(() => { if (ready) document.documentElement.classList.add('live'); return () => document.documentElement.classList.remove('live'); }, [ready]);
+  const play = useCallback((i: number) => { drive.current.acts[i].t = 0; }, []);
+  const auto = useCallback((i: number) => { if (!calm.current) play(i); }, [play]);
+
   return (
-    <section id="play" className="sec">
-      <div className="wrap">
-        <div className="sec-head rv">
-          <h2 className="h2">Don&apos;t take my word for it. Play.</h2>
-          <p className="lead">Pieces of my own products, running right here in your browser.</p>
-        </div>
-        <div className="play">
-          <div className="rv"><Cricket /><h3>Bouncer AI</h3><p>Swing as the ball reaches the bat. Fans see this animation in the app when a real ball is bowled.</p></div>
-          <div className="rv"><Checkout /><h3>Cryptora</h3><p>Go through a crypto payment from start to finish, the way a shop&apos;s customer would.</p></div>
-          <div className="rv span" id="drones">
-            <div className="dm dm-l">
-              <div><strong>{beat ? <>A friend scored {beat.toLocaleString('en-US')}.<br />Beat that.</> : <>This game puts drones in your room.<br />Or on this page.</>}</strong><button className="dm-b" onClick={() => setWar(true)}>Release the drones</button><small>About 30 seconds. The page survives, I promise.</small></div>
-              <img src="/play/lb_ship.webp" className="ship" width={640} height={420} alt="" loading="lazy" />
-              <i className="dr a" /><i className="dr b" /><i className="dr c" />
-            </div>
-            <h3>LaserBlitz AR</h3><p>In the app they fly around your real room through the camera. Same drones, same ship, same rifle.</p>
-          </div>
-          <div className="rv span"><Scan /><h3>RugGuard</h3><p>Pick a coin and scan it. The one everybody is shouting about is not always the one to buy.</p></div>
-          <div className="rv span"><Forward /><h3>AutoForward AI</h3><p>Write a post, flip the switches and see what the bot delivers.</p></div>
-        </div>
-      </div>
+    <>
+      <Nav />
+      {gl && <div className={`stage ${ready ? 'in' : ''}`} aria-hidden="true"><Stage drive={drive} onAct={auto} onReady={() => setReady(true)} /></div>}
+      <nav className={`dots ${cur < 1 || cur > N ? 'off' : ''}`} aria-label="Projects">{worlds.map((w, i) => <a key={w.id} href={`#${w.id}`} aria-label={get(w.id).name} className={cur === i + 1 ? 'on' : ''} />)}</nav>
+      <main>
+        <section className="s hero" data-w="0"><div className="in"><div className="wrap">
+          <h1 className="h1">Apps, bots and crypto products that ship.</h1>
+          <div className="row"><p>Everything in this pile is something I built. Go on, throw it around.</p><div><a href="#cryptora" className="btn btn-p">See them all</a><a href="#quote" className="btn btn-g">Get a price</a></div></div>
+        </div></div></section>
+        {worlds.map((w, i) => {
+          const p = get(w.id), game = w.id === 'laserblitz';
+          return (
+            <section key={w.id} id={w.id} className="s w" data-w={i + 1} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><div className="in"><div className="wrap">
+              <div className="tx">
+                <span className="st">{statusText[p.status]}</span>
+                <h2>{p.name}</h2>
+                <p>{w.line}</p>
+                <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : play(i))}>{game && beat ? `Beat ${beat.toLocaleString('en-US')} points` : w.verb}</button><a className="btn btn-g" href={`/work/${w.id}/`}>About it</a></div>
+              </div>
+              <img className="pic" src={`/toys/${w.id}.webp`} width={900} height={760} alt="" loading="lazy" />
+            </div></div></section>
+          );
+        })}
+        <div className="rest"><Services /><Crypto /><Process /><Quote /><FAQ /></div>
+        <Bye n={N + 1} />
+      </main>
       {war && <Invasion beat={beat} onClose={() => setWar(false)} />}
+    </>
+  );
+}
+
+/* over plain text the bar gets a background, over the 3D worlds it stays clear */
+export function Nav({ bar = '#150c3f' }: { bar?: string }) {
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const f = () => { const r = document.querySelector('.rest, .case-b')?.getBoundingClientRect(); setSolid(!!r && r.top < 60 && r.bottom > 40); };
+    f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
+  }, []);
+  return <header className={`nav ${solid ? 'solid' : ''}`} style={{ ['--bar' as any]: bar }}><div className="wrap nav-in"><a href="/" className="logo">FreeNation</a><nav className="nav-l"><a href="/#cryptora">Work</a><a href="/#services">Services</a><a href="/#quote">Pricing</a><a href="/#faq">FAQ</a></nav><a href="/#contact" className="btn">Start a project</a></div></header>;
+}
+
+function Bye({ n }: { n: number }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => navigator.clipboard?.writeText(EMAIL).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  return (
+    <section id="contact" className="bye" data-w={n} style={{ ['--ink' as any]: '#fff', ['--bg' as any]: '#5b41f5' }}>
+      <div className="wrap">
+        <h2 className="h1">Let’s add yours to the pile.</h2>
+        <p>You get a clear plan and a fixed quote within 24 hours.</p>
+        <div className="acts"><a className="btn btn-p" href={`mailto:${EMAIL}?subject=New%20project%20inquiry`}>Email me</a><a className="btn btn-g" href="#quote">Price it first</a></div>
+        <button className="copy" onClick={copy}>{copied ? 'Copied' : `Copy ${EMAIL}`}</button>
+      </div>
+      <footer className="wrap foot"><span>© {new Date().getFullYear()} FreeNation Softwares</span><a href={GITHUB} target="_blank" rel="noopener">GitHub</a></footer>
     </section>
   );
 }
 
-/* ---------- work ---------- */
-function Label({ p }: { p: Project }) {
+/* ---------- services: each one wears the colours of a project that proves it */
+const services = [
+  ['bouncer', 'Android apps', 'Flutter apps with ads or subscriptions, taken all the way to a Play Store release.', '$350'],
+  ['autoforward', 'Telegram bots', 'Automation, forwarding, payments, admin tools and hosting.', '$120'],
+  ['rugguard', 'Mini Apps', 'Full web apps inside Telegram, with wallets and payments.', '$300'],
+  ['cryptora', 'Crypto and Web3', 'Payment gateways, token tools, trackers and wallet integrations.', '$400'],
+  ['sillage', 'Websites and stores', 'Fast sites and online stores that are ready for search.', '$150'],
+  ['autopost', 'AI and automation', 'AI features and jobs that run on a schedule without you.', '$100'],
+];
+function Services() {
   return (
-    <div className="pj-t">
-      <div><h3>{p.name}</h3><p>{p.kind}</p></div>
-      <span className={`st-t s-${p.status}`}>{statusText[p.status]}</span>
-    </div>
+    <section id="services" className="sec"><div className="wrap">
+      <div className="sec-head"><h2 className="h2">What I can build for you</h2><p className="lead">One person handles design, code and launch, so nothing gets lost between freelancers.</p></div>
+      <div className="sv">{services.map(([id, t, d, c]) => { const w = worlds.find((x) => x.id === id)!; return <article key={t} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><img src={`/toys/${id}.webp`} width={900} height={760} alt="" loading="lazy" /><div><h3>{t}</h3><p>{d}</p><b>from {c}</b></div></article>; })}</div>
+    </div></section>
   );
 }
 
-function Panel({ p, full }: { p: Project; full?: boolean }) {
-  return (
-    <a href={`/work/${p.id}/`} className={`pj rv ${full ? 'full' : ''}`} data-tint={p.tint}>
-      <div className={`pj-v ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
-        {full && p.wide
-          ? <><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /><div className="over"><Phone shot={p.shots![0]} alt={`${p.name} on a phone`} w={210} /></div></>
-          : <div className="duo">{p.shots!.slice(0, 2).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={230} />)}</div>}
-      </div>
-      <Label p={p} />
-    </a>
-  );
-}
-
-/* a full-width row of phones, for the game */
-function Lineup({ p }: { p: Project }) {
-  return (
-    <a href={`/work/${p.id}/`} className="pj rv full" data-tint={p.tint}>
-      <div className="pj-v line" style={{ background: p.tint }}>
-        {p.shots!.slice(0, 5).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={230} />)}
-      </div>
-      <Label p={p} />
-    </a>
-  );
-}
-
-const MORE = ['rugguard', 'cryptotax', 'dewra', 'shine', 'autopost'];
-
-export function Work() {
-  return (
-    <section id="work" className="sec">
-      <div className="wrap">
-        <div className="sec-head rv">
-          <h2 className="h2">Work</h2>
-          <p className="lead">Products I design, build and run myself. The label on each one tells you whether it is live or still being built.</p>
-        </div>
-        <div className="pjs">
-          <Panel p={get('cryptora')} full />
-          <Panel p={get('bouncer')} />
-          <Panel p={get('unpass')} />
-          <Lineup p={get('laserblitz')} />
-          <Panel p={get('autoforward')} />
-          <Panel p={get('jyotara')} />
-        </div>
-      </div>
-      <Perfume />
-      <div className="wrap">
-        <div className="mini" role="list" aria-label="More projects">
-          {MORE.map(get).map((p) => (
-            <a key={p.id} role="listitem" href={`/work/${p.id}/`} className="pj rv" data-tint={p.tint}>
-              <div className={`pj-v ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Phone shot={p.shots![0]} alt={`${p.name} screen`} w={210} /></div>
-              <Label p={p} />
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- crypto ---------- */
 const skills = [
   ['Crypto payments', 'Checkouts, payment links and wallet flows that settle straight to the merchant.'],
   ['On-chain analysis', 'Reading wallets, liquidity and token contracts to see what is really happening.'],
   ['Token security', 'Spotting rug-pull and scam patterns before money goes in.'],
   ['Whale tracking', 'Following the large wallets that move markets.'],
-  ['Telegram and TON', 'Mini Apps, bots and wallets, built where crypto users already are.'],
 ];
-
-export function Crypto() {
-  return (
-    <section id="crypto" className="sec">
-      <div className="wrap cr">
-        <div className="cr-l rv">
-          <h2 className="h2">A developer who is also a crypto expert.</h2>
-          <p className="lead">I follow these markets every day. You won&apos;t have to explain gas, wallets or rug pulls to me before we start.</p>
-          <a className="btn btn-g" href="/work/cryptora/">How Cryptora works</a>
-        </div>
-        <dl className="cr-r rv">{skills.map(([t, d]) => (<div key={t}><dt>{t}</dt><dd>{d}</dd></div>))}</dl>
-      </div>
-    </section>
-  );
+function Crypto() {
+  return <section id="crypto" className="sec"><div className="wrap cr"><div><h2 className="h2">A developer who is also a crypto expert.</h2><p className="lead">I follow these markets every day. You won’t have to explain gas, wallets or rug pulls to me before we start.</p></div><dl>{skills.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl></div></section>;
 }
-
-/* ---------- services ---------- */
-const services = [
-  ['Android apps', 'Flutter apps with ads or subscriptions, taken all the way to a Play Store release.', '$350'],
-  ['Telegram bots', 'Automation, forwarding, Stars or crypto payments, admin tools and hosting.', '$120'],
-  ['Telegram Mini Apps', 'Full web apps inside Telegram, with wallets and payments.', '$300'],
-  ['Crypto and Web3', 'Payment gateways, token tools, trackers and wallet integrations.', '$400'],
-  ['Websites and stores', 'Fast sites and online stores that are ready for search.', '$150'],
-  ['AI and automation', 'AI features and jobs that run on a schedule without you.', '$100'],
-];
-
-export function Services() {
-  return (
-    <section id="services" className="sec">
-      <div className="wrap">
-        <div className="sec-head rv">
-          <h2 className="h2">What I can build for you</h2>
-          <p className="lead">One person handles design, code and launch, so nothing gets lost between freelancers.</p>
-        </div>
-        <div className="svc rv">{services.map(([t, d, p]) => (<div key={t}><b>{t}</b><p>{d}</p><span>from {p}</span></div>))}</div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- process ---------- */
-export function Process() {
+function Process() {
   const s = [
     ['Brief', 'You share the idea. Within 24 hours you get the scope, a fixed price and a timeline.'],
     ['Design', 'You review a clickable preview before the main build starts.'],
@@ -175,8 +135,8 @@ export function Process() {
   return (
     <section id="process" className="sec">
       <div className="wrap">
-        <h2 className="h2 rv">How a project runs</h2>
-        <ol className="proc rv">{s.map(([t, d]) => (<li key={t}><b>{t}</b><p>{d}</p></li>))}</ol>
+        <h2 className="h2">How a project runs</h2>
+        <ol className="proc">{s.map(([t, d]) => (<li key={t}><b>{t}</b><p>{d}</p></li>))}</ol>
       </div>
     </section>
   );
@@ -186,7 +146,7 @@ export function Process() {
 const TYPES = [['Android app', 350], ['Telegram bot', 120], ['Mini App', 300], ['Crypto / Web3', 400], ['Website', 150], ['E-commerce', 250], ['Game', 450], ['AI automation', 100]] as const;
 const FEATS = [['User accounts', 60], ['Payments', 90], ['Admin panel', 110], ['AI features', 90], ['Ads (AdMob)', 40], ['Multi-language', 50], ['Custom animations', 70], ['Store publishing', 50]] as const;
 
-export function Quote() {
+function Quote() {
   const [type, setType] = useState(0);
   const [feats, setFeats] = useState<string[]>([]);
   const [fast, setFast] = useState(false);
@@ -202,11 +162,11 @@ export function Quote() {
   return (
     <section id="quote" className="sec">
       <div className="wrap">
-        <div className="sec-head rv">
+        <div className="sec-head">
           <h2 className="h2">Price your project in 30 seconds.</h2>
           <p className="lead">Pick what you need, see a range, then send the brief in one click.</p>
         </div>
-        <div className="card q rv">
+        <div className="card q">
           <div className="q-l">
             <h4>What are we building?</h4>
             <div className="opts">{TYPES.map(([n], i) => (<button key={n} className={`opt ${type === i ? 'on' : ''}`} onClick={() => setType(i)}>{n}</button>))}</div>
@@ -223,7 +183,7 @@ export function Quote() {
             <div className="q-price">${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</div>
             <span className="q-eta">~{r.wk}–{r.wk + 1} weeks · {fast ? 'fast-track' : 'standard'}</span>
             <ul className="inc"><li>Fixed price, agreed before work starts</li><li>Half upfront, half on delivery</li><li>Full source code in your GitHub</li><li>Free bug fixes after launch</li></ul>
-            <a className="btn btn-a" href={r.href}>Send this brief →</a>
+            <a className="btn btn-a" href={r.href}>Send this brief</a>
             <small className="q-note">This is an estimate. The final quote comes after a short chat.</small>
           </div>
         </div>
@@ -233,7 +193,7 @@ export function Quote() {
 }
 
 /* ---------- faq ---------- */
-export function FAQ() {
+function FAQ() {
   const f = [
     ['How do payments work?', 'Usually 50% upfront and 50% on delivery. Bigger projects are split into milestones. You can pay in crypto (USDT), by PayPal, by UPI or through the platform you found me on.'],
     ['Do I get the source code?', 'Yes, always. The full source is pushed to your GitHub repository, and you own 100% of it.'],
@@ -244,8 +204,8 @@ export function FAQ() {
   return (
     <section id="faq" className="sec">
       <div className="wrap faq-g">
-        <h2 className="h2 rv">Questions clients ask</h2>
-        <div className="faq rv">{f.map(([q, a]) => (<details key={q}><summary>{q}</summary><p>{a}</p></details>))}</div>
+        <h2 className="h2">Questions clients ask</h2>
+        <div className="faq">{f.map(([q, a]) => (<details key={q}><summary>{q}</summary><p>{a}</p></details>))}</div>
       </div>
     </section>
   );

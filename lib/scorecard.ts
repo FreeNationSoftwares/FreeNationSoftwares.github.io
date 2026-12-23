@@ -2,7 +2,7 @@
 const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 export const SITE = 'https://freenationsoftwares.github.io';
-export const challenge = (score: number) => `${SITE}/?beat=${score}#drones`;
+export const challenge = (score: number) => `${SITE}/?beat=${score}#laserblitz`;
 
 export async function scoreCard(r: { won: boolean; score: number; downed: number; page: number }): Promise<File> {
   const [ship, drone, gun, blast] = await Promise.all(['lb_ship', 'lb_drone', 'lb_gun', 'lb_blast'].map((n) => load(`/play/${n}.webp`)));

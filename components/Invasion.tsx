@@ -97,7 +97,7 @@ export default function Invasion({ onClose, beat = 0 }: { onClose: () => void; b
     // shove whatever part of the real page is under this point
     const shove = (x: number, y: number, k: number) => {
       if (calm) return;
-      const at = document.elementsFromPoint(x, y).find((e) => !el.contains(e) && e.matches('.ph, .wide, .btn, .dm, .log, .nets button, h1, h2, h3, p, dt, dd, summary, .opt, .logo')) as HTMLElement | undefined;
+      const at = document.elementsFromPoint(x, y).find((e) => !el.contains(e) && e.matches('.tx, .btn, .dm, .log, .nets button, h1, h2, h3, p, dt, dd, summary, .opt, .logo')) as HTMLElement | undefined;
       if (!at) return;
       const r = at.getBoundingClientRect(), dx = Math.sign(r.left + r.width / 2 - x || 1) * k, a = (k / Math.max(120, r.width)) * 40;
       at.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${k * 0.7}px) rotate(${a}deg)`, offset: 0.18 }, { transform: `translate(${-dx * 0.4}px, ${-k * 0.3}px) rotate(${-a * 0.4}deg)`, offset: 0.5 }, { transform: 'none' }], { duration: 480, easing: 'ease-out', composite: 'add' });
