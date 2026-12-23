@@ -8,7 +8,7 @@ import { Phone } from '@/components/Screens';
 import { useLowPower } from '@/lib/hooks';
 
 const Scene = dynamic(() => import('@/components/Scene'), { ssr: false });
-const SHOTS = ['bouncer-1', 'cryptora-1', 'jyotara-2', 'unpass-2', 'sillage-1'];
+const SHOTS = ['bouncer-1', 'cryptora-1', 'jyotara-2', 'unpass-1', 'sillage-1'];
 
 /* the flat fan is in the HTML from the start; on capable desktops the 3D version fades in over it */
 function HeroVisual() {

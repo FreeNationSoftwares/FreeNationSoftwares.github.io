@@ -34,7 +34,7 @@ export default function CaseStudy({ id }: { id: string }) {
           <div className={`g-p g-m ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
             {p.shots ? p.shots.slice(0, 4).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} />) : <Phone id={p.id} w={270} />}
           </div>
-          {(!p.shots || p.id === 'jyotara') && <p className="note">{p.shots ? 'Preview screens made with the app’s own artwork.' : 'Illustration of the interface with sample data.'}</p>}
+          {(!p.shots || p.id === 'jyotara' || p.id === 'unpass') && <p className="note">{p.id === 'unpass' ? 'App screens are previews drawn from the app’s own design, with a sample file.' : p.shots ? 'Preview screens made with the app’s own artwork.' : 'Illustration of the interface with sample data.'}</p>}
           {p.wide?.[1] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[1]} alt={`${p.name} on desktop`} /></div>}
         </section>
 

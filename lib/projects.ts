@@ -28,7 +28,7 @@ export const GITHUB = 'https://github.com/FreeNationSoftwares';
 export const projects: Project[] = [
   {
     id: 'unpass',
-    tint: '#0d6b60',
+    tint: '#312e81',
     shots: ['unpass-1', 'unpass-2', 'unpass-3'],
     wide: ['unpass-d1'],
     cat: ['apps', 'web'],
@@ -37,12 +37,12 @@ export const projects: Project[] = [
     plat: 'Web + Android',
     status: 'live',
     year: '2026',
-    accent: '#12a08c',
+    accent: '#6366f1',
     icon: '📄',
-    desc: 'Sign, unlock, merge, compress and convert PDFs and photos with every file processed on the device and never uploaded. It is live as a website and as an Android app.',
+    desc: 'Scan, sign, unlock, merge, compress and convert PDFs and photos with every file processed on the device and never uploaded. It is live as a website and as an Android app.',
     challenge: 'Most PDF tools upload your private documents to a server. People wanted the same tools without the privacy risk.',
-    built: ['Unlock, merge, compress, split and convert tools', 'All processing happens on the device, with no uploads', 'A website and a native Android app from one product', 'AdMob monetization and SEO-led growth'],
-    stack: ['Android', 'Web', 'On-device processing', 'AdMob', 'SEO'],
+    built: ['Seventeen PDF and photo tools, from unlock and merge to sign and watermark', 'Camera scanning with automatic edge detection', 'Open any PDF straight into the app, then chain tools on the result', 'All processing happens on the device, with no uploads', 'Light and dark themes, plus a companion website', 'AdMob monetization and SEO-led growth'],
+    stack: ['Flutter', 'Android', 'Web', 'On-device processing', 'AdMob', 'SEO'],
     links: [
       { label: 'Visit site', href: 'https://unpasstools.com' },
       { label: 'Google Play', href: 'https://play.google.com/store/apps/details?id=com.unpassapp.unpass' },
