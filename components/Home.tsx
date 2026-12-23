@@ -3,8 +3,28 @@
 import { useMemo, useState } from 'react';
 import { projects, statusText, EMAIL, type Project } from '@/lib/projects';
 import { Phone, Wide } from './Screens';
+import Cricket from './Cricket';
+import Checkout from './Checkout';
 
 const get = (id: string) => projects.find((p) => p.id === id)!;
+
+/* ---------- playable demos ---------- */
+export function Play() {
+  return (
+    <section id="play" className="sec">
+      <div className="wrap">
+        <div className="sec-head rv">
+          <h2 className="h2">Don&apos;t take my word for it. Play.</h2>
+          <p className="lead">Two pieces of my products, running right here in your browser.</p>
+        </div>
+        <div className="play">
+          <div className="rv"><Cricket /><h3>Bouncer AI</h3><p>Swing as the ball reaches the bat. Fans see this animation in the app when a real ball is bowled.</p></div>
+          <div className="rv"><Checkout /><h3>Cryptora</h3><p>Go through a crypto payment from start to finish, the way a shop&apos;s customer would.</p></div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /* ---------- work ---------- */
 function Panel({ p, full }: { p: Project; full?: boolean }) {
@@ -160,6 +180,7 @@ export function Quote() {
             <small>Estimated range</small>
             <div className="q-price">${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</div>
             <span className="q-eta">~{r.wk}–{r.wk + 1} weeks · {fast ? 'fast-track' : 'standard'}</span>
+            <ul className="inc"><li>Fixed price, agreed before work starts</li><li>Half upfront, half on delivery</li><li>Full source code in your GitHub</li><li>Free bug fixes after launch</li></ul>
             <a className="btn btn-a" href={r.href}>Send this brief →</a>
             <small className="q-note">This is an estimate. The final quote comes after a short chat.</small>
           </div>

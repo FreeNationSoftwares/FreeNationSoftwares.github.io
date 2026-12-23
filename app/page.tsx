@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Nav, CTA, Effects } from '@/components/UI';
-import { Work, Crypto, Services, Process, Quote, FAQ } from '@/components/Home';
+import { Play, Work, Crypto, Services, Process, Quote, FAQ } from '@/components/Home';
 import { Phone } from '@/components/Screens';
 import { useLowPower } from '@/lib/hooks';
 
@@ -34,11 +34,12 @@ export default function Home() {
             <p className="lead">FreeNation Softwares designs, builds and launches Android apps, Telegram bots, crypto payments and websites.</p>
             <div className="hero-cta">
               <a href="#quote" className="btn btn-p">Price your project</a>
-              <a href="#work" className="btn btn-g">See the work</a>
+              <a href="#play" className="btn btn-g">Try my work</a>
             </div>
           </div>
           <HeroVisual />
         </section>
+        <Play />
         <Work />
         <Crypto />
         <Services />
