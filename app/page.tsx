@@ -14,11 +14,13 @@ const SHOTS = ['bouncer-1', 'cryptora-1', 'jyotara-2', 'unpass-1', 'laserblitz-2
 function HeroVisual() {
   const low = useLowPower();
   const [ready, setReady] = useState(false);
+  const [slow, setSlow] = useState(false);
   const onReady = useCallback(() => setReady(true), []);
+  const onSlow = useCallback(() => { setReady(false); setTimeout(() => setSlow(true), 600); }, []);
   return (
     <div className={`stage ${ready ? 'is3d' : ''}`}>
       <div className="fan">{SHOTS.map((s, i) => <div key={s} className={`f f${i}`}><Phone shot={s} w={250} eager /></div>)}</div>
-      {low === false && <Suspense fallback={null}><Scene shots={SHOTS} onReady={onReady} /></Suspense>}
+      {low === false && !slow && <Suspense fallback={null}><Scene shots={SHOTS} onReady={onReady} onSlow={onSlow} /></Suspense>}
     </div>
   );
 }

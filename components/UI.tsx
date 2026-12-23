@@ -35,11 +35,23 @@ export function Effects() {
       shot.style.viewTransitionName = 'shot'; name.style.viewTransitionName = 'title';
     };
     document.addEventListener('click', pick);
+    // cards lean towards the pointer
+    let card: HTMLElement | null = null;
+    const lean = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      const el = (e.target as HTMLElement).closest?.<HTMLElement>('.pj, .cta, .next, .g-p') ?? null;
+      if (card && card !== el) { card.style.setProperty('--px', '0'); card.style.setProperty('--py', '0'); }
+      card = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5)); el.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5));
+    };
+    document.addEventListener('pointermove', lean, { passive: true });
     // coming back with the browser's back button: drop the names again
     const back = (e: PageTransitionEvent) => { if (e.persisted) document.querySelectorAll<HTMLElement>('a[href^="/work/"] [style*="view-transition-name"]').forEach((el) => { el.style.viewTransitionName = ''; }); };
     window.addEventListener('pageshow', back);
 
-    return () => { io.disconnect(); mo.disconnect(); tone.disconnect(); document.removeEventListener('click', pick); window.removeEventListener('pageshow', back); };
+    return () => { io.disconnect(); mo.disconnect(); tone.disconnect(); document.removeEventListener('click', pick); document.removeEventListener('pointermove', lean); window.removeEventListener('pageshow', back); };
   }, []);
   return null;
 }

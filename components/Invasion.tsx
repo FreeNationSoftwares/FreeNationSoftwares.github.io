@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { scoreCard, challenge } from '@/lib/scorecard';
 
 /* LaserBlitz is an AR game: it puts drones into the room you are in. On the web the "room" is this page,
    so the drones fly over the real site, scorch it and shove its elements around. Nothing is changed for good:
@@ -21,7 +22,32 @@ type End = { won: boolean; score: number; downed: number; page: number };
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 
-export default function Invasion({ onClose }: { onClose: () => void }) {
+function Share({ end }: { end: End }) {
+  const [file, setFile] = useState<File | null>(null), [url, setUrl] = useState(''), [note, setNote] = useState('');
+  useEffect(() => {
+    let dead = false, u = '';
+    scoreCard(end).then((f) => { if (dead) return; u = URL.createObjectURL(f); setFile(f); setUrl(u); }).catch(() => {});
+    return () => { dead = true; if (u) URL.revokeObjectURL(u); };
+  }, [end]);
+  const link = challenge(end.score), text = `I scored ${end.score.toLocaleString('en-US')} against the LaserBlitz drones. Beat me:`;
+  const share = async () => {
+    try {
+      if (file && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${link}` }); return; }
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text, url: link }); return; }
+    } catch (e) { if ((e as Error).name === 'AbortError') return; }
+    if (url && file) { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); }
+    try { await navigator.clipboard.writeText(`${text} ${link}`); setNote('Picture saved and challenge link copied.'); } catch { setNote(link); }
+  };
+  return (
+    <div className="shr">
+      {url ? <img src={url} width={1080} height={1350} alt={`Score card: ${end.score} points`} /> : <span className="shr-w" />}
+      <button className="btn btn-p" onClick={share}>Share my score</button>
+      <p role="status">{note}</p>
+    </div>
+  );
+}
+
+export default function Invasion({ onClose, beat = 0 }: { onClose: () => void; beat?: number }) {
   const cv = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const hud = useRef<{ score: HTMLElement | null; page: HTMLElement | null; ship: HTMLElement | null }>({ score: null, page: null, ship: null });
@@ -31,6 +57,9 @@ export default function Invasion({ onClose }: { onClose: () => void }) {
   loud.current = sound;
   const [end, setEnd] = useState<End | null>(null);
   const [round, setRound] = useState(0);
+  const again = useRef<HTMLButtonElement>(null), [calmed, setCalmed] = useState(false);
+  // someone still firing when the game ends must not hit a button by accident
+  useEffect(() => { if (!end) { setCalmed(false); return; } const h = setTimeout(() => { setCalmed(true); again.current?.focus({ preventScroll: true }); }, 900); return () => clearTimeout(h); }, [end]);
   const exit = useRef(onClose);
   exit.current = onClose;
 
@@ -218,14 +247,17 @@ export default function Invasion({ onClose }: { onClose: () => void }) {
         <button ref={close} onClick={onClose}>Stop</button>
       </div>
       {end && (
-        <div className="inv-e" role="status">
-          <h2>{end.won ? 'You saved the page.' : end.page <= 0 ? 'The page is toast.' : 'The ship got away.'}</h2>
-          <p>{end.score.toLocaleString('en-US')} points, {end.downed} {end.downed === 1 ? 'drone' : 'drones'} down, {end.page}% of the page still standing.</p>
+        <div className="inv-e" role="status" inert={!calmed}>
+          <Share end={end} />
+          <section>
+          <h2>{beat > 0 && end.score > beat ? 'Challenge beaten.' : end.won ? 'You saved the page.' : end.page <= 0 ? 'The page is toast.' : 'The ship got away.'}</h2>
+          <p>{end.score.toLocaleString('en-US')} points, {end.downed} {end.downed === 1 ? 'drone' : 'drones'} down, {end.page}% of the page still standing.{beat > 0 && (end.score > beat ? ` You passed ${beat.toLocaleString('en-US')}.` : ` ${(beat - end.score + 10).toLocaleString('en-US')} more would have won the challenge.`)}</p>
           <div>
-            <button className="btn btn-p" autoFocus onClick={() => { setEnd(null); setRound((r) => r + 1); }}>Play again</button>
+            <button className="btn btn-p" ref={again} onClick={() => { setEnd(null); setRound((r) => r + 1); }}>Play again</button>
             <a className="btn btn-g" href="/work/laserblitz/">See the real game</a>
             <button className="btn btn-g" onClick={onClose}>Back to the page</button>
           </div>
+          </section>
         </div>
       )}
     </div>,

@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { projects, statusText, EMAIL, type Project } from '@/lib/projects';
 import { Phone, Wide } from './Screens';
 import Cricket from './Cricket';
 import Checkout from './Checkout';
 import Forward from './Forward';
+import Scan from './Scan';
+import Perfume from './Perfume';
 import dynamic from 'next/dynamic';
 
 const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
@@ -15,6 +17,9 @@ const get = (id: string) => projects.find((p) => p.id === id)!;
 /* ---------- playable demos ---------- */
 export function Play() {
   const [war, setWar] = useState(false);
+  const [beat, setBeat] = useState(0);
+  // a shared score card links here with the score to beat
+  useEffect(() => { const n = Number(new URLSearchParams(location.search).get('beat')); if (Number.isInteger(n) && n > 0 && n < 100000) setBeat(n); }, []);
   return (
     <section id="play" className="sec">
       <div className="wrap">
@@ -25,18 +30,19 @@ export function Play() {
         <div className="play">
           <div className="rv"><Cricket /><h3>Bouncer AI</h3><p>Swing as the ball reaches the bat. Fans see this animation in the app when a real ball is bowled.</p></div>
           <div className="rv"><Checkout /><h3>Cryptora</h3><p>Go through a crypto payment from start to finish, the way a shop&apos;s customer would.</p></div>
-          <div className="rv span">
+          <div className="rv span" id="drones">
             <div className="dm dm-l">
-              <div><strong>This game puts drones in your room.<br />Or on this page.</strong><button className="dm-b" onClick={() => setWar(true)}>Release the drones</button><small>About 30 seconds. The page survives, I promise.</small></div>
+              <div><strong>{beat ? <>A friend scored {beat.toLocaleString('en-US')}.<br />Beat that.</> : <>This game puts drones in your room.<br />Or on this page.</>}</strong><button className="dm-b" onClick={() => setWar(true)}>Release the drones</button><small>About 30 seconds. The page survives, I promise.</small></div>
               <img src="/play/lb_ship.webp" className="ship" width={640} height={420} alt="" loading="lazy" />
               <i className="dr a" /><i className="dr b" /><i className="dr c" />
             </div>
             <h3>LaserBlitz AR</h3><p>In the app they fly around your real room through the camera. Same drones, same ship, same rifle.</p>
           </div>
+          <div className="rv span"><Scan /><h3>RugGuard</h3><p>Pick a coin and scan it. The one everybody is shouting about is not always the one to buy.</p></div>
           <div className="rv span"><Forward /><h3>AutoForward AI</h3><p>Write a post, flip the switches and see what the bot delivers.</p></div>
         </div>
       </div>
-      {war && <Invasion onClose={() => setWar(false)} />}
+      {war && <Invasion beat={beat} onClose={() => setWar(false)} />}
     </section>
   );
 }
@@ -93,8 +99,10 @@ export function Work() {
           <Lineup p={get('laserblitz')} />
           <Panel p={get('autoforward')} />
           <Panel p={get('jyotara')} />
-          <Panel p={get('sillage')} full />
         </div>
+      </div>
+      <Perfume />
+      <div className="wrap">
         <div className="mini" role="list" aria-label="More projects">
           {MORE.map(get).map((p) => (
             <a key={p.id} role="listitem" href={`/work/${p.id}/`} className="pj rv" data-tint={p.tint}>
