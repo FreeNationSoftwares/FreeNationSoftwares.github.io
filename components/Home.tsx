@@ -5,6 +5,9 @@ import dynamic from 'next/dynamic';
 import Lenis from 'lenis';
 import { projects, statusText, EMAIL, GITHUB } from '@/lib/projects';
 import { worlds } from '@/lib/worlds';
+import { services } from '@/lib/services';
+import { tools } from '@/lib/tools';
+import { TYPES, FEATS, estimate } from '@/lib/quote';
 import { use3d } from '@/lib/use3d';
 import { copyText } from '@/lib/copy';
 import Safe from './Safe';
@@ -96,7 +99,7 @@ export default function Home() {
             </div></div></section>
           );
         })}
-        <div className="rest"><Services /><Crypto /><Process /><Quote /><FAQ /></div>
+        <div className="rest"><Services /><Crypto /><Process /><Quote /><Tools /><FAQ /></div>
         <Bye n={N + 1} />
       </main>
       {war && <Safe onFail={() => setWar(false)}><Invasion beat={beat} onClose={() => setWar(false)} /></Safe>}
@@ -117,7 +120,7 @@ export function Nav({ bar = '#150c3f' }: { bar?: string }) {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); key.current?.focus(); } }, out = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, shut = () => setOpen(false);
     addEventListener('keydown', k); addEventListener('pointerdown', out); addEventListener('resize', shut); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out); removeEventListener('resize', shut); };
   }, [open]);
-  const links = [['/#cryptora', 'Work'], ['/#services', 'Services'], ['/#quote', 'Pricing'], ['/#faq', 'FAQ']];
+  const links = [['/#cryptora', 'Work'], ['/#services', 'Services'], ['/#quote', 'Pricing'], ['/tools/', 'Free tools'], ['/#faq', 'FAQ']];
   return (
     <header ref={box} className={`nav ${solid ? 'solid' : ''}`} style={{ ['--bar' as any]: bar }}>
       <div className="wrap nav-in">
@@ -151,19 +154,20 @@ function Bye({ n }: { n: number }) {
 }
 
 /* ---------- services: each one wears the colours of a project that proves it */
-const services = [
-  ['bouncer', 'Android apps', 'Flutter apps with ads or subscriptions, taken all the way to a Play Store release.', '$350'],
-  ['autoforward', 'Telegram bots', 'Automation, forwarding, payments, admin tools and hosting.', '$120'],
-  ['rugguard', 'Mini Apps', 'Full web apps inside Telegram, with wallets and payments.', '$300'],
-  ['cryptora', 'Crypto and Web3', 'Payment gateways, token tools, trackers and wallet integrations.', '$400'],
-  ['sillage', 'Websites and stores', 'Fast sites and online stores that are ready for search.', '$150'],
-  ['autopost', 'AI and automation', 'AI features and jobs that run on a schedule without you.', '$100'],
-];
 function Services() {
   return (
     <section id="services" className="sec"><div className="wrap">
       <div className="sec-head"><h2 className="h2">What I can build for you</h2><p className="lead">One person handles design, code and launch, so nothing gets lost between freelancers.</p></div>
-      <div className="sv">{services.map(([id, t, d, c]) => { const w = worlds.find((x) => x.id === id)!; return <article key={t} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><img src={`/toys/${id}.webp`} width={900} height={760} alt="" loading="lazy" /><div><h3>{t}</h3><p>{d}</p><b>from {c}</b></div></article>; })}</div>
+      <div className="sv">{services.map((s) => { const w = worlds.find((x) => x.id === s.world)!; return <a key={s.slug} href={`/services/${s.slug}/`} style={{ ['--bg' as any]: w.bg, ['--ink' as any]: w.ink }}><img src={`/toys/${s.world}.webp`} width={900} height={760} alt="" loading="lazy" /><div><h3>{s.name}</h3><p>{s.line}</p><b>from ${TYPES[s.type][1]}</b></div></a>; })}</div>
+    </div></section>
+  );
+}
+
+function Tools() {
+  return (
+    <section id="tools" className="sec"><div className="wrap cr">
+      <div><h2 className="h2">Free tools. Use them today.</h2><p className="lead">No sign-up and nothing to install.</p></div>
+      <ul className="tl">{tools.map((t) => <li key={t.slug}><a href={`/tools/${t.slug}/`}><img src={`/toys/${t.world}.webp`} width={900} height={760} alt="" loading="lazy" style={{ background: worlds.find((w) => w.id === t.world)!.bg }} /><span><b>{t.name}</b>{t.line}</span></a></li>)}</ul>
     </div></section>
   );
 }
@@ -196,21 +200,17 @@ function Process() {
 }
 
 /* ---------- quote ---------- */
-const TYPES = [['Android app', 350], ['Telegram bot', 120], ['Mini App', 300], ['Crypto / Web3', 400], ['Website', 150], ['E-commerce', 250], ['Game', 450], ['AI automation', 100]] as const;
-const FEATS = [['User accounts', 60], ['Payments', 90], ['Admin panel', 110], ['AI features', 90], ['Ads (AdMob)', 40], ['Multi-language', 50], ['Custom animations', 70], ['Store publishing', 50]] as const;
-
 function Quote() {
   const [type, setType] = useState(0);
   const [feats, setFeats] = useState<string[]>([]);
   const [fast, setFast] = useState(false);
   const r = useMemo(() => {
-    let b = TYPES[type][1] + FEATS.filter((f) => feats.includes(f[0])).reduce((s, f) => s + f[1], 0);
-    if (fast) b *= 1.35;
-    const lo = Math.round(b / 10) * 10, hi = Math.round((b * 1.5) / 10) * 10;
-    const wk = Math.max(1, Math.round(b / 220 / (fast ? 1.6 : 1)));
+    const { lo, hi, wk } = estimate(type, feats, fast);
     const body = `Hi FreeNation Softwares,\n\nI'd like a quote for:\n\nType: ${TYPES[type][0]}\nFeatures: ${feats.join(', ') || '-'}\nTimeline: ${fast ? 'Fast-track' : 'Standard'}\nEstimate shown: $${lo} - $${hi}\n\nAbout my idea:\n\n`;
     return { lo, hi, wk, body, href: `mailto:${EMAIL}?subject=${encodeURIComponent('Project brief: ' + TYPES[type][0])}&body=${encodeURIComponent(body)}` };
   }, [type, feats, fast]);
+  // service pages link here with the right type already picked
+  useEffect(() => { const q = new URLSearchParams(location.search), t = Number(q.get('type') ?? NaN); if (Number.isInteger(t) && TYPES[t]) setType(t); const f = (q.get('f') ?? '').split(',').filter((x) => FEATS.some((y) => y[0] === x)); if (f.length) setFeats(f); }, []);
   const [sent, setSent] = useState('');
   const copy = () => copyText(`${r.body.trim()}`).then((ok) => { setSent(ok ? `Copied. Paste it in an email to ${EMAIL}.` : `Please email ${EMAIL}.`); setTimeout(() => setSent(''), 6000); });
   const tog = (f: string) => setFeats((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));

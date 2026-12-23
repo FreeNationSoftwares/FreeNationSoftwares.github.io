@@ -8,12 +8,13 @@ import { use3d } from '@/lib/use3d';
 import Safe from './Safe';
 import { Nav } from './Home';
 import type { Act } from './world/kit';
+import Real, { FILMS } from './Real';
 
 const Solo = dynamic(() => import('./world/Stage').then((m) => m.Solo), { ssr: false });
 const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
 const Cricket = dynamic(() => import('./Cricket')), Checkout = dynamic(() => import('./Checkout')), Scan = dynamic(() => import('./Scan')), Forward = dynamic(() => import('./Forward'));
 /* working pieces of the real products */
-const TRY: Record<string, [string, React.ComponentType]> = { bouncer: ['Bat an over yourself', Cricket], cryptora: ['Be the customer for a minute', Checkout], rugguard: ['Scan a coin before you buy it', Scan], autoforward: ['Post something and see what comes out', Forward] };
+export const TRY: Record<string, [string, React.ComponentType]> = { bouncer: ['Bat an over yourself', Cricket], cryptora: ['Be the customer for a minute', Checkout], rugguard: ['Scan a coin before you buy it', Scan], autoforward: ['Post something and see what comes out', Forward] };
 
 export default function CaseStudy({ id }: { id: string }) {
   const p = projects.find((x) => x.id === id)!, w = worldOf(id), i = worlds.indexOf(w), n = worlds[(i + 1) % worlds.length], np = projects.find((x) => x.id === n.id)!;
@@ -32,7 +33,7 @@ export default function CaseStudy({ id }: { id: string }) {
             <a href={`/#${id}`} className="back">All projects</a>
             <h1>{p.name}</h1>
             <p>{p.kind}.{!off && ' Drag the model to turn it.'}</p>
-            <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : (act.current.t = 0))}>{w.verb}</button>{p.links.map((l) => <a key={l.href} className="btn btn-g" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</div>
+            <div className="acts"><button className="btn btn-p" onClick={() => (game ? setWar(true) : (act.current.t = 0))}>{w.verb}</button>{FILMS.includes(id) && <Real id={id} name={p.name} />}{p.links.map((l) => <a key={l.href} className="btn btn-g" href={l.href} target="_blank" rel="noopener">{l.label}</a>)}</div>
           </div></div>
         </section>
         <div className="wrap case-b">
