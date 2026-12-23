@@ -192,7 +192,7 @@ export default function Cricket() {
     <div className="dm dm-c">
       <div className="dm-top"><b>{runs}/{wk}</b><span>{done ? 'Over complete' : over.length ? LABEL[over[over.length - 1]] : 'One over, six balls'}</span>
         <button className="snd" onClick={() => setSound(!sound)} aria-pressed={sound}>Sound {sound ? 'on' : 'off'}</button></div>
-      <canvas ref={cv} width={W} height={H} onPointerDown={() => playing && press()} role="img" aria-label="Cricket pitch from the Bouncer AI app" />
+      <canvas ref={cv} width={W} height={H} onPointerDown={() => playing && press()} onClick={() => !playing && press()} role="img" aria-label="Cricket pitch from the Bouncer AI app" />
       <div className="balls" aria-hidden="true">{Array.from({ length: 6 }, (_, i) => <i key={i} className={over[i] ?? ''}>{over[i] ? (over[i] === 'wicket' ? 'W' : RUNS[over[i]]) : ''}</i>)}</div>
       <button className="dm-b" onPointerDown={(e) => { if (playing) { e.preventDefault(); press(); } }} onClick={(e) => { if (!playing) press(); else if (e.detail === 0) press(); }}>{playing ? 'Swing' : done ? `${runs} runs. Bat again` : 'Bat one over'}</button>
       <p className="sr" aria-live="polite">{over.length ? `${LABEL[over[over.length - 1]]}. Score ${runs} for ${wk}.` : ''}</p>
