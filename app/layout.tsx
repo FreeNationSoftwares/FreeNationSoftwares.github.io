@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
-import '@fontsource/space-grotesk/latin-400.css';
-import '@fontsource/space-grotesk/latin-500.css';
-import '@fontsource/space-grotesk/latin-600.css';
-import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-600.css';
 import './globals.css';
@@ -22,7 +19,7 @@ export const metadata: Metadata = {
   icons: { icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4f1f'/><path d='M20 46V18h24v7H28v5h14v7H28v9z' fill='%23fff'/></svg>" },
 };
 
-export const viewport: Viewport = { themeColor: '#efe9dd' };
+export const viewport: Viewport = { themeColor: '#07080a' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

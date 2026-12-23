@@ -21,7 +21,7 @@ function Phone3D({ id, color }: { id: string; color: string }) {
       </RoundedBox>
       <mesh position={[0, 0, -0.09]}>
         <planeGeometry args={[1.58, 3.18]} />
-        <meshBasicMaterial color={color} transparent opacity={0.45} />
+        <meshBasicMaterial color={color} transparent opacity={0.18} />
       </mesh>
       <Html transform distanceFactor={2.1} position={[0, 0, 0.085]} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
         <div className="scr3d"><Screen id={id} /></div>
@@ -56,7 +56,7 @@ function IntroF({ t0 }: { t0: React.MutableRefObject<number> }) {
       {bars.map(([x, y, w, h], i) => (
         <mesh key={i} position={[x, y, 0]}>
           <boxGeometry args={[w, h, 0.4]} />
-          <meshStandardMaterial color="#ff4f1f" roughness={0.35} metalness={0.2} />
+          <meshStandardMaterial color="#7b6bff" roughness={0.3} metalness={0.4} emissive="#3a2fa0" emissiveIntensity={0.4} />
         </mesh>
       ))}
     </group>
@@ -78,9 +78,9 @@ function Rig() {
     g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -y * 0.15, 4, dt);
 
     // fan out + tilt as you scroll
-    L.current.position.set(-1.55 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
+    L.current.position.set(-1.9 - sy * 1.6, -0.25 + sy * 0.6, -0.6 - sy * 0.8);
     L.current.rotation.set(sy * 0.3, 0.42 + sy * 0.7, 0.06 + sy * 0.25);
-    R.current.position.set(1.55 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
+    R.current.position.set(1.9 + sy * 1.6, -0.15 + sy * 0.4, -0.6 - sy * 0.8);
     R.current.rotation.set(sy * 0.3, -0.42 - sy * 0.7, -0.06 - sy * 0.25);
     C.current.position.set(0, 0.1 + sy * 1.2, 0.4 + sy * 1.6);
     C.current.rotation.set(-sy * 0.5, sy * Math.PI * 0.35, 0);
@@ -94,10 +94,10 @@ function Rig() {
       {/* first drei <Html> in a canvas can mount empty — this hidden one absorbs that */}
       <Html position={[0, 0, -50]} style={{ display: 'none' }}><span /></Html>
       <IntroF t0={t0} />
-      <group ref={g}>
-        <group ref={L}><Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="unpass" color="#2f6bff" /></Float></group>
-        <group ref={C}><Float speed={1.8} rotationIntensity={0.1} floatIntensity={0.6}><Phone3D id="jyotara" color="#9b6bff" /></Float></group>
-        <group ref={R}><Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="rugguard" color="#f5c518" /></Float></group>
+      <group ref={g} position={[0, -0.05, 0]}>
+        <group ref={L}><Float speed={1.4} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="unpass" color="#7b6bff" /></Float></group>
+        <group ref={C}><Float speed={1.8} rotationIntensity={0.1} floatIntensity={0.6}><Phone3D id="cryptora" color="#7b6bff" /></Float></group>
+        <group ref={R}><Float speed={1.5} rotationIntensity={0.15} floatIntensity={0.5}><Phone3D id="jyotara" color="#7b6bff" /></Float></group>
       </group>
     </>
   );
@@ -115,8 +115,8 @@ export default function Scene() {
       >
         <ambientLight intensity={0.7} />
         <directionalLight position={[4, 5, 6]} intensity={2.2} />
-        <pointLight position={[-5, -2, 3]} intensity={30} color="#ff4f1f" />
-        <pointLight position={[5, 2, 2]} intensity={25} color="#7c5cff" />
+        <pointLight position={[-5, -2, 3]} intensity={30} color="#7b6bff" />
+        <pointLight position={[5, 2, 2]} intensity={22} color="#b3a9ff" />
         <Rig />
       </Canvas>
     </div>

@@ -1,16 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Boot, MenuBar, Cursor, Motion } from '@/components/Chrome';
-import Desktop from '@/components/Desktop';
-import { WorkIndex, Services, Quote, Contact } from '@/components/Sections';
-import { CryptoSection, StoreShowcase } from '@/components/Features';
+import { Nav, CTA, Effects } from '@/components/UI';
+import { Stats, Work, Crypto, Services, Process, Quote, FAQ } from '@/components/Home';
 import { Phone } from '@/components/Screens';
 import { useLowPower } from '@/lib/hooks';
 
 const Scene = dynamic(() => import('@/components/Scene'), { ssr: false, loading: () => <div className="scene-load" /> });
 
-const ticker = ['Android Apps', 'Telegram Bots', 'Mini Apps', 'Crypto Payments', 'Web3', 'AR Games', 'Websites', 'AI Automation', 'E-commerce'];
+const stack = ['Flutter', 'Next.js', 'Node.js', 'TypeScript', 'Three.js', 'Telegram Mini Apps', 'TON', 'BEP20', 'TRON', 'WalletConnect', 'Cloudflare Workers', 'Vercel', 'PostgreSQL', 'AdMob', 'Play Billing', 'LLM APIs'];
 
 function HeroVisual() {
   const low = useLowPower();
@@ -19,8 +17,8 @@ function HeroVisual() {
     return (
       <div className="hero-stack">
         <div className="hs hs-l"><Phone id="unpass" scale={0.5} /></div>
-        <div className="hs hs-c"><Phone id="jyotara" scale={0.58} /></div>
-        <div className="hs hs-r"><Phone id="rugguard" scale={0.5} /></div>
+        <div className="hs hs-c"><Phone id="cryptora" scale={0.58} /></div>
+        <div className="hs hs-r"><Phone id="jyotara" scale={0.5} /></div>
       </div>
     );
   return <Scene />;
@@ -29,52 +27,37 @@ function HeroVisual() {
 export default function Home() {
   return (
     <>
-      <Boot />
-      <Cursor />
-      <MenuBar />
-      <main id="top">
+      <Nav />
+      <main>
         <section className="hero">
-          <div className="blob" aria-hidden="true" />
-          <div className="wrap hero-grid">
-            <div className="hero-txt">
-              <p className="eyebrow hero-fade">(Indie product studio — est. 2026)</p>
-              <h1 className="display h1">
-                <span className="h-line"><span>We build</span></span>
-                <span className="h-line"><span><em>apps,</em> bots</span></span>
-                <span className="h-line"><span>&amp; web that</span></span>
-                <span className="h-line"><span><em className="o">ship.</em></span></span>
-              </h1>
-              <p className="lead hero-fade">FreeNation Softwares designs, builds and launches digital products, from Android apps and AR games to Telegram bots and crypto payment gateways. Real users, real revenue, real code.</p>
-              <div className="hero-cta hero-fade">
-                <a href="#quote" className="btn btn-o">Get an instant estimate</a>
-                <a href="#work" className="btn btn-g">See the work ↓</a>
-              </div>
-            </div>
-            <div className="hero-3d">
-              <HeroVisual />
-              <div className="chip chip-a hero-fade">● LIVE in 178 countries</div>
-              <div className="chip chip-b hero-fade">✦ AI-powered</div>
-              <div className="chip chip-c hero-fade">⚡ Crypto & Web3</div>
+          <div className="hero-grid-bg" />
+          <div className="wrap hero-c">
+            <span className="pill-av fade-in"><b>Available</b> for new projects · replies in 24h</span>
+            <h1 className="h1">
+              <span className="ln grad">Apps, bots and crypto products</span>
+              <span className="ln">that <span className="acc">actually ship.</span></span>
+            </h1>
+            <p className="lead fade-in" style={{ animationDelay: '.3s' }}>FreeNation Softwares designs, builds and launches Android apps, Telegram bots and Mini Apps, crypto payment gateways and websites, with real users and real revenue.</p>
+            <div className="hero-cta fade-in" style={{ animationDelay: '.45s' }}>
+              <a href="#work" className="btn btn-p">See the work</a>
+              <a href="#quote" className="btn btn-g">Get an instant estimate →</a>
             </div>
           </div>
-          <div className="scroll-hint mono hero-fade">scroll ↓</div>
+          <div className="hero-3d fade-in" style={{ animationDelay: '.2s' }}><HeroVisual /></div>
         </section>
 
-        <div className="ticker">
-          <div className="ticker-in">
-            {[...ticker, ...ticker, ...ticker].map((t, i) => (<span key={i}>{t}<i>✺</i></span>))}
-          </div>
-        </div>
+        <div className="strip"><div className="strip-in">{[...stack, ...stack].map((t, i) => <span key={i}>{t}</span>)}</div></div>
 
-        <WorkIndex />
-        <Desktop />
-        <CryptoSection />
-        <StoreShowcase />
+        <Stats />
+        <Work />
+        <Crypto />
         <Services />
+        <Process />
         <Quote />
-        <Contact />
+        <FAQ />
+        <CTA />
       </main>
-      <Motion />
+      <Effects />
     </>
   );
 }
