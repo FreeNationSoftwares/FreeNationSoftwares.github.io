@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { EMAIL, GITHUB } from '@/lib/projects';
+import { Phone } from './Screens';
 
 /* scroll reveals — one light listener set, no animation libraries */
 export function Effects() {
@@ -53,6 +54,7 @@ export function CTA() {
     <section id="contact" className="sec">
       <div className="wrap">
         <div className="cta rv">
+          <div className="cta-t">
           <h2 className="h2">Tell me what you want to build.</h2>
           <p className="lead">You get a clear plan and a fixed quote within 24 hours.</p>
           <div className="cta-b">
@@ -61,6 +63,8 @@ export function CTA() {
             <a className="btn btn-g" href="/#quote">Price it first</a>
           </div>
           <button className="copy" onClick={copy}>{copied ? '✓ copied' : `${EMAIL} · click to copy`}</button>
+          </div>
+          <div className="cta-v" aria-hidden="true">{['laserblitz-1', 'sillage-1'].map((s) => <Phone key={s} shot={s} w={200} />)}</div>
         </div>
       </div>
       <footer className="wrap foot">

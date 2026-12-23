@@ -8,6 +8,8 @@ export default function CaseStudy({ id }: { id: string }) {
   const i = projects.findIndex((p) => p.id === id);
   const p = projects[i] ?? projects[0];
   const next = projects[(i + 1) % projects.length];
+  const all = p.shots ?? [];
+  const rows = all.length > 4 ? [all.slice(0, 3), all.slice(3)] : [all];
   return (
     <>
       <Nav />
@@ -30,12 +32,15 @@ export default function CaseStudy({ id }: { id: string }) {
         </section>
 
         <section className="wrap gal">
-          {p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
-          <div className={`g-p g-m ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
-            {p.shots ? p.shots.slice(0, 4).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} />) : <Phone id={p.id} w={270} />}
-          </div>
-          {(!p.shots || p.id === 'jyotara' || p.id === 'unpass') && <p className="note">{p.id === 'unpass' ? 'App screens are previews drawn from the app’s own design, with a sample file.' : p.shots ? 'Preview screens made with the app’s own artwork.' : 'Illustration of the interface with sample data.'}</p>}
+          {p.cat[0] !== 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
+          {rows.map((r) => (
+            <div key={r[0]} className={`g-p g-m ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}>
+              {r.map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={250} />)}
+            </div>
+          ))}
+          {p.cat[0] === 'apps' && p.wide?.[0] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /></div>}
           {p.wide?.[1] && <div className={`g-p g-w ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Wide shot={p.wide[1]} alt={`${p.name} on desktop`} /></div>}
+          {p.note && <p className="note">{p.note}</p>}
         </section>
 
         <section className="wrap case-body">
@@ -43,7 +48,12 @@ export default function CaseStudy({ id }: { id: string }) {
           <div className="rv"><h2>What I {p.status === 'dev' ? 'am building' : 'built'}</h2><ul>{p.built.map((b) => <li key={b}>{b}</li>)}</ul></div>
         </section>
 
-        <a href={`/work/${next.id}/`} className="wrap next"><span>Next project</span><b>{next.name} →</b></a>
+        <div className="wrap">
+          <a href={`/work/${next.id}/`} className="next" style={{ background: next.tint }} data-lt={next.lt ? '' : undefined}>
+            <div><span>Next project</span><b>{next.name}</b><p>{next.kind}</p></div>
+            <div className="next-v">{next.shots?.slice(0, 2).map((s) => <Phone key={s} shot={s} w={200} />)}</div>
+          </a>
+        </div>
         <CTA />
       </main>
       <Effects />

@@ -27,6 +27,15 @@ export function Play() {
 }
 
 /* ---------- work ---------- */
+function Label({ p }: { p: Project }) {
+  return (
+    <div className="pj-t">
+      <div><h3>{p.name}</h3><p>{p.kind}</p></div>
+      <span className={`st-t s-${p.status}`}>{statusText[p.status]}</span>
+    </div>
+  );
+}
+
 function Panel({ p, full }: { p: Project; full?: boolean }) {
   return (
     <a href={`/work/${p.id}/`} className={`pj rv ${full ? 'full' : ''}`}>
@@ -35,15 +44,24 @@ function Panel({ p, full }: { p: Project; full?: boolean }) {
           ? <><Wide shot={p.wide[0]} alt={`${p.name} on desktop`} /><div className="over"><Phone shot={p.shots![0]} alt={`${p.name} on a phone`} w={210} /></div></>
           : <div className="duo">{p.shots!.slice(0, 2).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={230} />)}</div>}
       </div>
-      <div className="pj-t">
-        <div><h3>{p.name}</h3><p>{p.kind}</p></div>
-        <span className={`st-t s-${p.status}`}>{statusText[p.status]}</span>
-      </div>
+      <Label p={p} />
     </a>
   );
 }
 
-const MORE = ['autoforward', 'rugguard', 'autopost', 'shine', 'dewra', 'laserblitz', 'cryptotax'];
+/* a full-width row of phones, for the game */
+function Lineup({ p }: { p: Project }) {
+  return (
+    <a href={`/work/${p.id}/`} className="pj rv full">
+      <div className="pj-v line" style={{ background: p.tint }}>
+        {p.shots!.slice(0, 5).map((s) => <Phone key={s} shot={s} alt={`${p.name} screen`} w={230} />)}
+      </div>
+      <Label p={p} />
+    </a>
+  );
+}
+
+const MORE = ['rugguard', 'cryptotax', 'dewra', 'shine', 'autopost'];
 
 export function Work() {
   return (
@@ -57,17 +75,18 @@ export function Work() {
           <Panel p={get('cryptora')} full />
           <Panel p={get('bouncer')} />
           <Panel p={get('unpass')} />
-          <Panel p={get('sillage')} full />
+          <Lineup p={get('laserblitz')} />
+          <Panel p={get('autoforward')} />
           <Panel p={get('jyotara')} />
-          <div className="more rv">
-            <h3>More projects</h3>
-            {MORE.map(get).map((p) => (
-              <a key={p.id} href={`/work/${p.id}/`}>
-                <span><b>{p.name}</b><small>{p.kind}</small></span>
-                <span className={`st-t s-${p.status}`}>{statusText[p.status]}</span>
-              </a>
-            ))}
-          </div>
+          <Panel p={get('sillage')} full />
+        </div>
+        <div className="mini" role="list" aria-label="More projects">
+          {MORE.map(get).map((p) => (
+            <a key={p.id} role="listitem" href={`/work/${p.id}/`} className="pj rv">
+              <div className={`pj-v ${p.lt ? 'lt' : ''}`} style={{ background: p.tint }}><Phone shot={p.shots![0]} alt={`${p.name} screen`} w={210} /></div>
+              <Label p={p} />
+            </a>
+          ))}
         </div>
       </div>
     </section>
