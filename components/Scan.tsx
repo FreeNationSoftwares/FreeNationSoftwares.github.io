@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Safe from './Safe';
 
 const ScanCoin = dynamic(() => import('./world/ScanCoin'), { ssr: false });
 
@@ -39,7 +40,7 @@ export default function Scan() {
         <small>These tokens do not exist. The checks and the points are RugGuard&apos;s own.</small>
       </div>
       <div className={`sc-s ${busy ? 'busy' : ''} ${done ? lv : ''}`} aria-hidden="true">
-        <ScanCoin s={t.s[0]} c={t.c} mode={busy ? 'busy' : done ? lv : 'idle'} />
+        <Safe instead={<b className="sc-x">${t.s}</b>}><ScanCoin s={t.s[0]} c={t.c} mode={busy ? 'busy' : done ? lv : 'idle'} /></Safe>
       </div>
       <div className="sc-r" ref={list}>
         <div className="sc-v"><b className={n < 0 ? '' : lv}>{n < 0 ? '?' : score}</b><span>{n < 0 ? 'Safety score out of 100' : done ? VERDICT[lv] : 'Reading the contract…'}</span></div>

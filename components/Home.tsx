@@ -5,29 +5,37 @@ import dynamic from 'next/dynamic';
 import Lenis from 'lenis';
 import { projects, statusText, EMAIL, GITHUB } from '@/lib/projects';
 import { worlds } from '@/lib/worlds';
-import { fonts, canGL } from '@/lib/ready';
+import { use3d } from '@/lib/use3d';
+import { copyText } from '@/lib/copy';
+import Safe from './Safe';
 import type { Drive } from './world/Stage';
 
 const Stage = dynamic(() => import('./world/Stage'), { ssr: false });
 const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
 const get = (id: string) => projects.find((p) => p.id === id)!;
-const HERO = { bg: '#5b41f5', ink: '#ffffff' };
+const HERO = { bg: '#5b41f5', ink: '#ffffff' }, REST = { bg: '#150c3f', ink: '#ffffff' };
 
 export default function Home() {
-  const N = worlds.length, drive = useRef<Drive>({ i: 0, edge: 9999, p: 0, on: true, acts: worlds.map(() => ({ t: 999 })), seen: 0 });
-  const [gl, setGl] = useState(false), [ready, setReady] = useState(false), [cur, setCur] = useState(0), [war, setWar] = useState(false), [beat, setBeat] = useState(0);
+  const N = worlds.length, drive = useRef<Drive>({ tops: [], free: 0.5, i: 0, edge: 9999, p: 0, on: true, acts: worlds.map(() => ({ t: 999 })), seen: 0 });
+  const { on: gl, ready, off, fail, lost, done } = use3d();
+  const [cur, setCur] = useState(0), [war, setWar] = useState(false), [beat, setBeat] = useState(0);
   const calm = useRef(false), lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
     calm.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const n = Number(new URLSearchParams(location.search).get('beat')); if (Number.isInteger(n) && n > 0 && n < 100000) setBeat(n);
-    if (canGL()) fonts().then(() => setGl(true));
     // scroll position -> which world is in front. A world holds still while its section is pinned.
     const el = [...document.querySelectorAll<HTMLElement>('[data-w]')], root = document.documentElement;
-    let at: { t: number; b: number; x?: HTMLElement | null; end: number }[] = [], vh = innerHeight;
-    const measure = () => { vh = innerHeight; at = el.map((e) => { const t = e.getBoundingClientRect().top + scrollY; const x = e.querySelector<HTMLElement>('.in > .wrap'), tx = e.querySelector<HTMLElement>('.tx') ?? x, off = tx ? tx.getBoundingClientRect().top - tx.closest('.in')!.getBoundingClientRect().top : 0; return { t, b: t + e.offsetHeight, x, end: Math.min(0.34, Math.max(0.16, (off - 50) / vh)) }; }); };
-    measure(); const ro = new ResizeObserver(measure); ro.observe(document.body); addEventListener('resize', measure);
+    let at: { t: number; b: number; x?: HTMLElement | null; end: number; off: number }[] = [], vh = innerHeight;
+    const measure = () => { vh = innerHeight; at = el.map((e) => { const t = e.getBoundingClientRect().top + scrollY; const x = e.querySelector<HTMLElement>('.in > .wrap'), tx = e.querySelector<HTMLElement>('.tx') ?? x, off = tx ? tx.getBoundingClientRect().top - tx.closest('.in')!.getBoundingClientRect().top : 0; return { t, b: t + e.offsetHeight, x, end: Math.min(0.34, Math.max(0.16, (off - 50) / vh)), off }; });
+      drive.current.tops = at.map((b) => b.off);
+      // free space under the words of the first and the last screen, where the toys pile up
+      const under = (q: string) => { const e = document.querySelector(q)!, s = e.closest('.in, .bye')!; return (vh - (e.getBoundingClientRect().bottom - s.getBoundingClientRect().top)) / vh; };
+      drive.current.free = Math.min(under('.hero .row'), under('.bye .end'));
+    };
+    measure(); document.fonts.ready.then(measure); const ro = new ResizeObserver(measure); ro.observe(document.body); addEventListener('resize', measure);
     const fine = matchMedia('(pointer: fine)').matches && !calm.current, len = fine ? new Lenis({ lerp: 0.13, wheelMultiplier: 0.95 }) : null; lenis.current = len;
+    const tint = document.querySelector('meta[name="theme-color"]');
     let raf = 0, last = performance.now(), front = -9, top = -9; const seen: number[] = [];
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick); len?.raf(now);
@@ -40,7 +48,7 @@ export default function Home() {
       at.forEach((b, k) => { if (!b.x) return; const o = k < i ? 0 : k > i ? 1 : Math.round(Math.min(1, Math.max(0, (b.end - left) / (b.end * 0.6))) * 50) / 50; if (seen[k] !== o) { seen[k] = o; b.x.style.opacity = String(o); } });
       const c = Math.round(p); if (c !== front) { front = c; setCur(c); }
       // the menu takes the colours of whatever is behind it
-      const m = bye ? 0 : f > 0.95 ? i + 1 : i; if (m !== top) { top = m; const w = m > 0 && m <= N ? worlds[m - 1] : HERO; root.style.setProperty('--ink', w.ink); root.style.setProperty('--bg', w.bg); }
+      const m = bye && at[N + 1].t - y < 60 ? 0 : i === N && left > 0.94 ? -1 : f > 0.95 ? i + 1 : i; if (m !== top) { top = m; const w = m < 0 ? REST : m > 0 && m <= N ? worlds[m - 1] : HERO; tint?.setAttribute('content', w.bg); root.classList.toggle('plain', m < 0); root.style.setProperty('--ink', w.ink); root.style.setProperty('--bg', w.bg); }
     };
     raf = requestAnimationFrame(tick);
     // far jumps cross-fade instead of racing through every colour on the way
@@ -49,26 +57,31 @@ export default function Home() {
       const t = document.getElementById(a.hash.slice(1)); if (!t) return; e.preventDefault(); history.pushState(null, '', a.hash);
       const y = t.getBoundingClientRect().top + scrollY, go = () => { len ? len.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); };
       if (Math.abs(y - scrollY) < vh * 1.8 && !calm.current) { len ? len.scrollTo(y, { duration: 1.1 }) : scrollTo({ top: y, behavior: 'smooth' }); return; }
-      const d = document as any; if (d.startViewTransition && !calm.current) d.startViewTransition(() => { go(); return new Promise((r) => setTimeout(r, 90)); }); else go();
+      const d = document as any; if (d.startViewTransition && !calm.current) { const v = d.startViewTransition(() => { go(); return new Promise((r) => setTimeout(r, 90)); }); v.ready.catch(() => {}); v.finished.catch(() => {}); } else go();
     };
     document.addEventListener('click', jump);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('resize', measure); document.removeEventListener('click', jump); len?.destroy(); };
+    // tabbing into a section brings the whole section into view, not only its button
+    const tab = (e: FocusEvent) => { const t = e.target as HTMLElement, k = el.indexOf(t.closest<HTMLElement>('.s')!); if (k < 0 || !t.matches(':focus-visible') || Math.abs(at[k].t - scrollY) < vh * 0.15) return; const y = at[k].t; requestAnimationFrame(() => { len ? len.scrollTo(y, { immediate: true, force: true }) : scrollTo({ top: y, behavior: 'instant' }); }); };
+    document.addEventListener('focusin', tab);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('resize', measure); document.removeEventListener('click', jump); document.removeEventListener('focusin', tab); len?.destroy(); };
   }, [N]);
   useEffect(() => { if (war) lenis.current?.stop(); else lenis.current?.start(); }, [war]);
   useEffect(() => { if (ready) document.documentElement.classList.add('live'); return () => document.documentElement.classList.remove('live'); }, [ready]);
+  useEffect(() => { document.documentElement.classList.toggle('flat', off); }, [off]);
   const play = useCallback((i: number) => { drive.current.acts[i].t = 0; }, []);
   const auto = useCallback((i: number) => { if (!calm.current) play(i); }, [play]);
 
   return (
     <>
+      <a className="skip" href="#services">Skip to services and prices</a>
       <Nav />
-      {gl && <div className={`stage ${ready ? 'in' : ''}`} aria-hidden="true"><Stage drive={drive} onAct={auto} onReady={() => setReady(true)} /></div>}
+      {gl && <div className={`stage ${ready ? 'in' : ''}`} aria-hidden="true"><Safe onFail={fail}><Stage drive={drive} onAct={auto} onReady={done} onLost={lost} /></Safe></div>}
       <nav className={`dots ${cur < 1 || cur > N ? 'off' : ''}`} aria-label="Projects">{worlds.map((w, i) => <a key={w.id} href={`#${w.id}`} aria-label={get(w.id).name} className={cur === i + 1 ? 'on' : ''} />)}</nav>
       <main>
         <section className="s hero" data-w="0"><div className="in"><div className="wrap">
           <h1 className="h1">Apps, bots and crypto products that ship.</h1>
           <div className="row"><p>Everything in this pile is something I built. Go on, throw it around.</p><div><a href="#cryptora" className="btn btn-p">See them all</a><a href="#quote" className="btn btn-g">Get a price</a></div></div>
-        </div></div></section>
+        </div>{off && <img className="pile" src="/toys/pile.webp" width={1600} height={560} alt="" />}</div></section>
         {worlds.map((w, i) => {
           const p = get(w.id), game = w.id === 'laserblitz';
           return (
@@ -86,7 +99,7 @@ export default function Home() {
         <div className="rest"><Services /><Crypto /><Process /><Quote /><FAQ /></div>
         <Bye n={N + 1} />
       </main>
-      {war && <Invasion beat={beat} onClose={() => setWar(false)} />}
+      {war && <Safe onFail={() => setWar(false)}><Invasion beat={beat} onClose={() => setWar(false)} /></Safe>}
     </>
   );
 }
@@ -98,19 +111,40 @@ export function Nav({ bar = '#150c3f' }: { bar?: string }) {
     const f = () => { const r = document.querySelector('.rest, .case-b')?.getBoundingClientRect(); setSolid(!!r && r.top < 60 && r.bottom > 40); };
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
-  return <header className={`nav ${solid ? 'solid' : ''}`} style={{ ['--bar' as any]: bar }}><div className="wrap nav-in"><a href="/" className="logo">FreeNation</a><nav className="nav-l"><a href="/#cryptora">Work</a><a href="/#services">Services</a><a href="/#quote">Pricing</a><a href="/#faq">FAQ</a></nav><a href="/#contact" className="btn">Start a project</a></div></header>;
+  const [open, setOpen] = useState(false), box = useRef<HTMLElement>(null), key = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); key.current?.focus(); } }, out = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, shut = () => setOpen(false);
+    addEventListener('keydown', k); addEventListener('pointerdown', out); addEventListener('resize', shut); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out); removeEventListener('resize', shut); };
+  }, [open]);
+  const links = [['/#cryptora', 'Work'], ['/#services', 'Services'], ['/#quote', 'Pricing'], ['/#faq', 'FAQ']];
+  return (
+    <header ref={box} className={`nav ${solid ? 'solid' : ''}`} style={{ ['--bar' as any]: bar }}>
+      <div className="wrap nav-in">
+        <a href="/" className="logo">FreeNation</a>
+        <nav className="nav-l" aria-label="Main">{links.map(([h, t]) => <a key={h} href={h}>{t}</a>)}</nav>
+        <a href="/#contact" className="btn">Start a project</a>
+        <button ref={key} className="mb" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Close menu' : 'Menu'} onClick={() => setOpen(!open)}><i /></button>
+      </div>
+      <nav id="menu" className="menu" aria-label="Menu" hidden={!open} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }}>
+        <div>{[...links.slice(1), ['/#contact', 'Contact']].map(([h, t]) => <a key={h} href={h}>{t}</a>)}</div>
+        <p>Projects</p>
+        <ul>{worlds.map((w) => <li key={w.id}><a href={`/#${w.id}`}><i style={{ background: w.bg }} />{get(w.id).name}</a></li>)}</ul>
+      </nav>
+    </header>
+  );
 }
 
 function Bye({ n }: { n: number }) {
   const [copied, setCopied] = useState(false);
-  const copy = () => navigator.clipboard?.writeText(EMAIL).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+  const copy = () => copyText(EMAIL).then((ok) => { if (!ok) return; setCopied(true); setTimeout(() => setCopied(false), 1800); });
   return (
     <section id="contact" className="bye" data-w={n} style={{ ['--ink' as any]: '#fff', ['--bg' as any]: '#5b41f5' }}>
       <div className="wrap">
         <h2 className="h1">Let’s add yours to the pile.</h2>
         <p>You get a clear plan and a fixed quote within 24 hours.</p>
         <div className="acts"><a className="btn btn-p" href={`mailto:${EMAIL}?subject=New%20project%20inquiry`}>Email me</a><a className="btn btn-g" href="#quote">Price it first</a></div>
-        <footer className="end"><button className="copy" onClick={copy}>{copied ? 'Copied' : `Copy ${EMAIL}`}</button><a href={GITHUB} target="_blank" rel="noopener">GitHub</a><span>© {new Date().getFullYear()} FreeNation Softwares</span></footer>
+        <footer className="end"><button className="copy" onClick={copy}>{copied ? 'Email copied' : `Copy ${EMAIL}`}</button><a href={GITHUB} target="_blank" rel="noopener">GitHub</a><span>© {new Date().getFullYear()} FreeNation Softwares</span></footer>
       </div>
     </section>
   );
@@ -175,8 +209,10 @@ function Quote() {
     const lo = Math.round(b / 10) * 10, hi = Math.round((b * 1.5) / 10) * 10;
     const wk = Math.max(1, Math.round(b / 220 / (fast ? 1.6 : 1)));
     const body = `Hi FreeNation Softwares,\n\nI'd like a quote for:\n\nType: ${TYPES[type][0]}\nFeatures: ${feats.join(', ') || '-'}\nTimeline: ${fast ? 'Fast-track' : 'Standard'}\nEstimate shown: $${lo} - $${hi}\n\nAbout my idea:\n\n`;
-    return { lo, hi, wk, href: `mailto:${EMAIL}?subject=${encodeURIComponent('Project brief: ' + TYPES[type][0])}&body=${encodeURIComponent(body)}` };
+    return { lo, hi, wk, body, href: `mailto:${EMAIL}?subject=${encodeURIComponent('Project brief: ' + TYPES[type][0])}&body=${encodeURIComponent(body)}` };
   }, [type, feats, fast]);
+  const [sent, setSent] = useState('');
+  const copy = () => copyText(`${r.body.trim()}`).then((ok) => { setSent(ok ? `Copied. Paste it in an email to ${EMAIL}.` : `Please email ${EMAIL}.`); setTimeout(() => setSent(''), 6000); });
   const tog = (f: string) => setFeats((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));
   return (
     <section id="quote" className="sec">
@@ -187,23 +223,24 @@ function Quote() {
         </div>
         <div className="card q">
           <div className="q-l">
-            <h4>What are we building?</h4>
-            <div className="opts">{TYPES.map(([n], i) => (<button key={n} className={`opt ${type === i ? 'on' : ''}`} onClick={() => setType(i)}>{n}</button>))}</div>
-            <h4>Features</h4>
-            <div className="opts">{FEATS.map(([n]) => (<button key={n} className={`opt ${feats.includes(n) ? 'on' : ''}`} onClick={() => tog(n)}>{n}</button>))}</div>
-            <h4>Timeline</h4>
+            <h3>What are we building?</h3>
+            <div className="opts">{TYPES.map(([n], i) => (<button key={n} aria-pressed={type === i} className={`opt ${type === i ? 'on' : ''}`} onClick={() => setType(i)}>{n}</button>))}</div>
+            <h3>Features</h3>
+            <div className="opts">{FEATS.map(([n]) => (<button key={n} aria-pressed={feats.includes(n)} className={`opt ${feats.includes(n) ? 'on' : ''}`} onClick={() => tog(n)}>{n}</button>))}</div>
+            <h3>Timeline</h3>
             <div className="opts">
-              <button className={`opt ${!fast ? 'on' : ''}`} onClick={() => setFast(false)}>Standard</button>
-              <button className={`opt ${fast ? 'on' : ''}`} onClick={() => setFast(true)}>Fast-track +35%</button>
+              <button aria-pressed={!fast} className={`opt ${!fast ? 'on' : ''}`} onClick={() => setFast(false)}>Standard</button>
+              <button aria-pressed={fast} className={`opt ${fast ? 'on' : ''}`} onClick={() => setFast(true)}>Fast-track +35%</button>
             </div>
           </div>
           <div className="q-r">
             <small>Estimated range</small>
-            <div className="q-price">${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</div>
+            <div className="q-price" role="status">${r.lo.toLocaleString('en-US')}–${r.hi.toLocaleString('en-US')}</div>
             <span className="q-eta">~{r.wk}–{r.wk + 1} weeks · {fast ? 'fast-track' : 'standard'}</span>
             <ul className="inc"><li>Fixed price, agreed before work starts</li><li>Half upfront, half on delivery</li><li>Full source code in your GitHub</li><li>Free bug fixes after launch</li></ul>
             <a className="btn btn-a" href={r.href}>Send this brief</a>
-            <small className="q-note">This is an estimate. The final quote comes after a short chat.</small>
+            <button className="q-c" onClick={copy}>No email app? Copy the brief</button>
+            <small className="q-note" role="status">{sent || 'This is an estimate. The final quote comes after a short chat.'}</small>
           </div>
         </div>
       </div>

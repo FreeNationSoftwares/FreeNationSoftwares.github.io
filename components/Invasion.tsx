@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { copyText } from '@/lib/copy';
 import { scoreCard, challenge } from '@/lib/scorecard';
 
 /* LaserBlitz is an AR game: it puts drones into the room you are in. On the web the "room" is this page,
@@ -36,7 +37,7 @@ function Share({ end }: { end: End }) {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ text, url: link }); return; }
     } catch (e) { if ((e as Error).name === 'AbortError') return; }
     if (url && file) { const a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); }
-    try { await navigator.clipboard.writeText(`${text} ${link}`); setNote('Picture saved and challenge link copied.'); } catch { setNote(link); }
+    setNote((await copyText(`${text} ${link}`)) ? 'Picture saved and challenge link copied.' : link);
   };
   return (
     <div className="shr">

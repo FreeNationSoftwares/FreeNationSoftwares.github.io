@@ -156,7 +156,7 @@ function AutoForward({ act }: WorldProps) {
       <group position={[-0.15, 1.12, 0]}><group ref={gate}><Bake k="gate"><Ring a={[0.58, 0.1]} m={mat('#ffd23f', { r: 0.3 })} rotation-y={Math.PI / 2} />{[0, 1, 2, 3, 4, 5].map((i) => <Ball key={i} a={0.085} n={18} m={mat(i % 2 ? '#ff5a8a' : '#ffffff')} position={[0, Math.cos(i * 1.047) * 0.58, Math.sin(i * 1.047) * 0.58]} />)}</Bake></group></group>
       <Cyl a={[0.09, 0.2, 0.5]} m={mat('#ffffff')} position={[-0.15, 0.25, 0]} />
       <instancedMesh ref={pl} args={[planeGeo(), mat('#ffffff', { r: 0.6, side: THREE.DoubleSide, flat: true }), N]} castShadow frustumCulled={false} />
-      {cloud(-0.9, 2.75, -1.5, 0.6)}{cloud(1.5, 2.75, -1.4, 0.95)}
+      {cloud(-0.9, 2.75, -1.5, 0.6)}{cloud(1.5, 2.5, -1.4, 0.9)}
     </group>
   );
 }
