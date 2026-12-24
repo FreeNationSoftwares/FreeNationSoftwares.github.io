@@ -87,7 +87,7 @@ export async function scan(raw: string): Promise<Report> {
   const dx = await get(`https://api.dexscreener.com/latest/dex/tokens/${address}`);
   const m = ((dx?.pairs ?? []) as any[]).filter((p) => String(p?.baseToken?.address).toLowerCase() === address.toLowerCase() && (!chain || p.chainId === chain)).sort((a, b) => (num(b.liquidity?.usd) ?? 0) - (num(a.liquidity?.usd) ?? 0))[0] ?? null;
   chain ??= m?.chainId ?? null;
-  const gp = async (c: string) => { const r = (await get(`https://api.gopluslabs.io/api/v1/token_security/${GO[c]}?contract_addresses=${address}`))?.result; return r && Object.keys(r).length ? r[address.toLowerCase()] ?? Object.values(r)[0] : null; };
+  const gp = async (c: string) => { const r = (await get(`https://api.gopluslabs.io/api/v1/token_security/${GO[c]}?contract_addresses=${address}`))?.result; const d: any = r && Object.keys(r).length ? r[address.toLowerCase()] ?? Object.values(r)[0] : null; return d && (d.is_honeypot != null || d.is_open_source != null) ? d : null; };
   let g: any = null;
   if (!chain) for (const c of Object.keys(GO)) { g = await gp(c); if (g) { chain = c; break; } }
   if (chain && !CHAINS[chain]) throw new ScanError('This token is on a network the checker does not support yet.');
@@ -95,13 +95,13 @@ export async function scan(raw: string): Promise<Report> {
   if (chain === 'solana') {
     const r = await get(`https://api.rugcheck.xyz/v1/tokens/${address}/report/summary`);
     if (r && Array.isArray(r.risks ?? [])  && (r.risks || r.score != null)) { flags.push(...rugcheck(r)); sources.push('RugCheck'); deep = true; }
-    else { const s = (await get(`https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=${address}`))?.result, d: any = s && (s[address] ?? Object.values(s)[0]); if (d) { flags.push(...goplusSol(d)); sources.push('GoPlus'); deep = true; name ||= d.metadata?.name ?? ''; symbol ||= d.metadata?.symbol ?? ''; } }
+    else { const s = (await get(`https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=${address}`))?.result, d: any = s && (s[address] ?? Object.values(s)[0]); if (d && (d.freezable != null || d.mintable != null)) { flags.push(...goplusSol(d)); sources.push('GoPlus'); deep = true; name ||= d.metadata?.name ?? ''; symbol ||= d.metadata?.symbol ?? ''; } }
   } else if (chain) {
     const [a, h] = await Promise.all([g ?? gp(chain), HP[chain] ? get(`https://api.honeypot.is/v2/IsHoneypot?address=${address}&chainID=${HP[chain]}`) : null]);
     if (a) { flags.push(...goplus(a)); sources.push('GoPlus'); deep = true; trap ||= one(a.is_honeypot); name ||= a.token_name ?? ''; symbol ||= a.token_symbol ?? ''; }
-    if (h) { const bad = h.honeypotResult?.isHoneypot === true; sources.push('Honeypot.is'); deep = true; trap ||= bad; flags.push(bad ? ['critical', 'Honeypot', 'A test sale failed. Buyers cannot sell.'] : h.simulationSuccess ? ['ok', 'Test sale went through', 'A simulated buy and sell both worked.'] : ['medium', 'Test sale failed', 'A trade could not be simulated. Be careful.']); }
+    if (h) { const bad = h.honeypotResult?.isHoneypot === true; sources.push('Honeypot.is'); /* one test trade is not a contract check */ deep ||= bad; trap ||= bad; flags.push(bad ? ['critical', 'Honeypot', 'A test sale failed. Buyers cannot sell.'] : h.simulationSuccess ? ['ok', 'Test sale went through', 'A simulated buy and sell both worked.'] : ['medium', 'Test sale failed', 'A trade could not be simulated. Be careful.']); }
   }
-  if (!m && !deep) throw new ScanError(answered ? 'Token not found on Solana, Ethereum, BNB Chain, Base, Arbitrum or Polygon. It may be a wallet address.' : 'The public scanners could not be reached. Check your internet, or switch off your ad blocker for this page, and try again.');
+  if (!m && !sources.length) throw new ScanError(answered ? 'Token not found on Solana, Ethereum, BNB Chain, Base, Arbitrum or Polygon. It may be a wallet address.' : 'The public scanners could not be reached. Check your internet, or switch off your ad blocker for this page, and try again.');
   flags.push(...market(m));
   const seen = new Set<string>(), uniq = flags.filter(([, t]) => { const k = t.toLowerCase(); return !seen.has(k) && !!seen.add(k); }).sort((a, b) => PTS[b[0]] - PTS[a[0]]);
   let score = Math.max(0, 100 - uniq.reduce((s, x) => s + PTS[x[0]], 0)); if (trap) score = Math.min(5, score);
