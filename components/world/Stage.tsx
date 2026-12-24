@@ -2,29 +2,13 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
+import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { worlds } from '@/lib/worlds';
 import { WORLDS } from './worlds';
 import Pile from './Pile';
+import { Studio, Guard, GL, startDpr } from './base';
 import { Live, type Act } from './kit';
-
-/* one studio light set-up for the whole site */
-function Studio({ shadows }: { shadows: boolean }) {
-  return (
-    <>
-      <hemisphereLight args={['#ffffff', '#8078b0', 0.55]} />
-      <directionalLight position={[3.4, 6.5, 5.2]} intensity={2.65} castShadow={shadows} shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}><orthographicCamera attach="shadow-camera" args={[-4.4, 4.4, 4.4, -4.4, 0.5, 18]} /></directionalLight>
-      <directionalLight position={[-5, 2.5, -2]} intensity={0.9} />
-      <Environment resolution={128} frames={1}>
-        <color attach="background" args={['#6f6c84']} />
-        <Lightformer form="rect" intensity={3.4} position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[8, 5, 1]} />
-        <Lightformer form="rect" intensity={2.2} position={[-6, 1.5, 2]} rotation-y={Math.PI / 2} scale={[5, 4, 1]} />
-        <Lightformer form="rect" intensity={1.8} position={[6, 1, 3]} rotation-y={-Math.PI / 2} scale={[3, 5, 1]} />
-      </Environment>
-    </>
-  );
-}
 
 /* where a world sits for this window: beside the text on wide screens, above it on phones */
 function usePlace(centre = false) {
@@ -89,17 +73,6 @@ function Wheel({ drive, shadows, onAct }: { drive: React.RefObject<Drive>; shado
   });
   return <><Studio shadows={shadows} /><Sky drive={drive} cols={cols} /><group ref={pile}><group scale={sc}><Pile live={live} count={count} scale={sc} drop={drop} /></group></group>{worlds.map((w, i) => <World key={w.id} i={i} drive={drive} place={place} load={i < ready} warm={warm} />)}</>;
 }
-
-/* the browser may take the graphics context away (long time in the background, low memory) */
-function Guard({ onLost }: { onLost: () => void }) {
-  const gl = useThree((s) => s.gl);
-  useEffect(() => { const e = gl.domElement; e.addEventListener('webglcontextlost', onLost); return () => e.removeEventListener('webglcontextlost', onLost); }, [gl, onLost]);
-  return null;
-}
-
-/* `flat` colours: neutral tone mapping keeps the brand colours true */
-const GL = { antialias: true, powerPreference: 'high-performance' as const, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1 };
-const startDpr = () => Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.6 : 1.75);
 
 export default function Stage({ drive, onAct, onReady, onLost }: { drive: React.RefObject<Drive>; onAct: (i: number) => void; onReady: () => void; onLost: () => void }) {
   const [dpr, setDpr] = useState(startDpr), [shadows, setShadows] = useState(true), [run, setRun] = useState(true);

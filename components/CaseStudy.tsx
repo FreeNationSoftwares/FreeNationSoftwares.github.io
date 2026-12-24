@@ -9,6 +9,7 @@ import Safe from './Safe';
 import { Nav } from './Home';
 import type { Act } from './world/kit';
 import Real, { FILMS } from './Real';
+import { stories } from '@/lib/stories';
 
 const Solo = dynamic(() => import('./world/Stage').then((m) => m.Solo), { ssr: false });
 const Invasion = dynamic(() => import('./Invasion'), { ssr: false });
@@ -43,7 +44,7 @@ export default function CaseStudy({ id }: { id: string }) {
             <section><h2>The problem</h2><p>{p.challenge}</p><dl className="facts"><dt>Status</dt><dd>{statusText[p.status]}</dd><dt>Platform</dt><dd>{p.plat}</dd><dt>Built with</dt><dd>{p.stack.join(', ')}</dd>{p.metric?.map((m) => <div key={m.l} style={{ display: 'contents' }}><dt>{m.l[0].toUpperCase() + m.l.slice(1)}</dt><dd>{m.v}</dd></div>)}</dl></section>
             <section><h2>What I {p.status === 'dev' ? 'am building' : 'built'}</h2><ul>{p.built.map((b) => <li key={b}>{b}</li>)}</ul></section>
           </div>
-          <a className="btn btn-p" style={{ justifySelf: 'start' }} href="/#contact">Build something like this with me</a>
+          <div className="acts"><a className="btn btn-p" href="/#contact">Build something like this with me</a>{stories.some((s) => s.id === id) && <a className="btn btn-g" href={`/stories/${id}/`}>Read how it was built</a>}</div>
           <a className="next" href={`/work/${n.id}/`} style={{ ['--bg' as any]: n.bg, ['--ink' as any]: n.ink }}><div><span>Next</span><b>{np.name}</b></div><img src={`/toys/${n.id}.webp`} width={900} height={760} alt="" loading="lazy" /></a>
         </div>
       </main>

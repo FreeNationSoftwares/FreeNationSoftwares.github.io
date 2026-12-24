@@ -7,6 +7,7 @@ import { projects, statusText, EMAIL, GITHUB } from '@/lib/projects';
 import { worlds } from '@/lib/worlds';
 import { services } from '@/lib/services';
 import { tools } from '@/lib/tools';
+import { stories } from '@/lib/stories';
 import { TYPES, FEATS, estimate } from '@/lib/quote';
 import { use3d } from '@/lib/use3d';
 import { copyText } from '@/lib/copy';
@@ -99,7 +100,7 @@ export default function Home() {
             </div></div></section>
           );
         })}
-        <div className="rest"><Services /><Crypto /><Process /><Quote /><Tools /><FAQ /></div>
+        <div className="rest"><Services /><Closer /><Crypto /><Process /><Quote /><Tools /><FAQ /></div>
         <Bye n={N + 1} />
       </main>
       {war && <Safe onFail={() => setWar(false)}><Invasion beat={beat} onClose={() => setWar(false)} /></Safe>}
@@ -111,7 +112,7 @@ export default function Home() {
 export function Nav({ bar = '#150c3f' }: { bar?: string }) {
   const [solid, setSolid] = useState(false);
   useEffect(() => {
-    const f = () => { const r = document.querySelector('.rest, .case-b')?.getBoundingClientRect(); setSolid(!!r && r.top < 60 && r.bottom > 40); };
+    const f = () => { const r = document.querySelector('.rest, .case-b')?.getBoundingClientRect(); setSolid(r ? r.top < 60 && r.bottom > 40 : scrollY > 16); };
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
   const [open, setOpen] = useState(false), box = useRef<HTMLElement>(null), key = useRef<HTMLButtonElement>(null);
@@ -120,7 +121,7 @@ export function Nav({ bar = '#150c3f' }: { bar?: string }) {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); key.current?.focus(); } }, out = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); }, shut = () => setOpen(false);
     addEventListener('keydown', k); addEventListener('pointerdown', out); addEventListener('resize', shut); return () => { removeEventListener('keydown', k); removeEventListener('pointerdown', out); removeEventListener('resize', shut); };
   }, [open]);
-  const links = [['/#cryptora', 'Work'], ['/#services', 'Services'], ['/#quote', 'Pricing'], ['/tools/', 'Free tools'], ['/#faq', 'FAQ']];
+  const links = [['/#cryptora', 'Work'], ['/#services', 'Services'], ['/#quote', 'Pricing'], ['/tools/', 'Free tools'], ['/city/', '3D city'], ['/#faq', 'FAQ']];
   return (
     <header ref={box} className={`nav ${solid ? 'solid' : ''}`} style={{ ['--bar' as any]: bar }}>
       <div className="wrap nav-in">
@@ -163,6 +164,18 @@ function Services() {
   );
 }
 
+function Closer() {
+  return (
+    <section id="stories" className="sec"><div className="wrap">
+      <div style={{ marginBottom: 'clamp(28px, 4vw, 52px)' }}><h2 className="h2">Look closer</h2><p className="lead">Read how three of them were built, or drive through all twelve.</p></div>
+      <div className="clo">
+        <a className="clo-c" href="/city/"><img src="/og/city.jpg" width={1200} height={630} alt="" loading="lazy" /><span><b>Project city</b>Every building is a project. Take the car.</span></a>
+        <ul className="tl">{stories.map((s) => <li key={s.id}><a href={`/stories/${s.id}/`}><img src={`/toys/${s.id}.webp`} width={900} height={760} alt="" loading="lazy" style={{ background: worlds.find((w) => w.id === s.id)!.bg }} /><span><b>{s.title}</b>{get(s.id).name}</span></a></li>)}</ul>
+      </div>
+    </div></section>
+  );
+}
+
 function Tools() {
   return (
     <section id="tools" className="sec"><div className="wrap cr">
@@ -194,6 +207,7 @@ function Process() {
       <div className="wrap">
         <h2 className="h2">How a project runs</h2>
         <ol className="proc">{s.map(([t, d]) => (<li key={t}><b>{t}</b><p>{d}</p></li>))}</ol>
+        <p className="lead" style={{ marginTop: 30, maxWidth: 'none' }}>You can follow all of it on your own private page. <a href="/client/#sample" style={{ color: '#fff', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 5 }}>See a sample client page</a></p>
       </div>
     </section>
   );
