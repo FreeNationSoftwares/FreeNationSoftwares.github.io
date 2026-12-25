@@ -172,7 +172,7 @@ export const projects: Project[] = [
     challenge: 'Most online perfume stores look like the same template, and none of them can make you feel a scent.',
     built: ['A scroll-driven opening that plays the scent hour by hour', 'A six-question scent finder', 'A layering lab for combining perfumes', 'Shop, wishlist, bag and checkout'],
     stack: ['Web', 'Motion design', 'E-commerce'],
-    links: [],
+    links: [{ label: 'Visit site', href: 'https://sillage-store.freenationsoftwares.workers.dev' }],
   },
   {
     id: 'dewra',
