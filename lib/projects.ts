@@ -3,7 +3,7 @@ export type Project = {
   name: string;
   kind: string;
   plat: string;
-  status: 'live' | 'test' | 'build' | 'dev' | 'soon';
+  status: 'live' | 'demo' | 'test' | 'build' | 'dev' | 'soon';
   cat: ('apps' | 'telegram' | 'crypto' | 'web')[];
   year: string;
   accent: string;
@@ -72,10 +72,10 @@ export const projects: Project[] = [
     year: '2026',
     accent: '#2aabee',
     icon: '🤖',
-    desc: 'A commercial Telegram forwarding bot with rules, filters, text edits, scheduling, free trials and Telegram Stars billing, plus a Mini App that puts every setup and setting on one screen. It runs 24/7 on a VPS and already has paying users.',
+    desc: 'A commercial Telegram forwarding bot with rules, filters, text edits, scheduling, free trials and its own billing, plus a Mini App that puts every setup and setting on one screen. It runs 24/7 on a VPS and already has paying users.',
     challenge: 'Telegram channel owners waste hours copying posts between channels by hand.',
-    built: ['Rule-based forwarding with filters and text edits', 'A Mini App for setups, live activity and settings', 'Copying a channel’s old posts, with progress you can pause', 'Scheduling, a free trial and paid tiers', 'Payments in Telegram Stars', 'Runs 24/7 on a VPS'],
-    stack: ['Node.js', 'TypeScript', 'Telegraf', 'Telegram Stars', 'VPS'],
+    built: ['Rule-based forwarding with filters and text edits', 'A Mini App for setups, live activity and settings', 'Copying a channel’s old posts, with progress you can pause', 'Scheduling, a free trial and paid tiers', 'Payments in Telegram Stars, USDT and USDC', 'Runs 24/7 on a VPS'],
+    stack: ['Node.js', 'TypeScript', 'Telegraf', 'Telegram Stars', 'USDT and USDC', 'VPS'],
     links: [{ label: 'Open bot', href: 'https://t.me/MsgForwarderAi_bot' }],
   },
   {
@@ -106,7 +106,7 @@ export const projects: Project[] = [
     icon: '✨',
     desc: 'A premium app that combines Vedic and Western astrology with an AI Guru chat, meditation music and hand-crafted cosmic visuals. It has region-based subscriptions, rewarded unlocks, AdMob mediation and remote config through a Cloudflare Worker.',
     challenge: 'Astrology apps either look cheap or give generic answers.',
-    built: ['Vedic and Western charts in one app', 'An AI Guru chat for personal questions', 'Premium cosmic visuals and meditation music', 'Subscriptions, rewarded unlocks and ad mediation'],
+    built: ['Vedic and Western charts in one app, worked out on the phone', 'An AI Guru chat for personal questions', 'Kundli matching, Tarot and a daily Panchang', 'Premium cosmic visuals and meditation music', 'Subscriptions, rewarded unlocks and ad mediation'],
     stack: ['Flutter', 'AI / LLM', 'Play Billing', 'AdMob Mediation', 'Cloudflare'],
     links: [],
   },
@@ -116,15 +116,16 @@ export const projects: Project[] = [
     name: 'Bouncer AI',
     kind: 'Cricket live line app',
     plat: 'Android (Flutter)',
-    status: 'dev',
+    status: 'test',
     year: '2026',
     accent: '#1f7a3a',
     icon: '🏏',
-    desc: 'A cricket live line app with ball-by-ball scores, win chance, run charts, a daily quiz and fan chat. Fours, sixes and wickets play out as animations on the pitch.',
+    desc: 'A cricket live line app with ball-by-ball scores, run charts, a daily quiz and fan picks. Every ball plays out on a moving pitch, and the app can read the score aloud while you work.',
     challenge: 'Popular live line apps are cluttered, slow to update and all offer the same features.',
-    built: ['Ball-by-ball live scores from a Node.js backend', 'A live AI win predictor', 'Match alerts and a lock-screen score', 'Code-built animations for balls, shots and wickets', 'Dark and light themes, multi-language'],
+    built: ['Ball-by-ball live scores from a Node.js backend', 'Code-built animations for balls, shots and wickets', 'A voice that reads each ball in English or Hindi', 'Alerts for wickets, sixes or the result, and a score on the lock screen', 'Ask the AI about the match, or get a summary', 'Winner picks, a daily quiz, badges and match chat', 'Dark, light and lite modes'],
     stack: ['Flutter', 'Node.js', 'Live data APIs', 'AI', 'AdMob'],
     links: [],
+    metric: [{ v: '8', l: 'languages' }],
   },
   {
     id: 'laserblitz',
@@ -132,15 +133,16 @@ export const projects: Project[] = [
     name: 'LaserBlitz AR',
     kind: 'AR laser tag game',
     plat: 'Android (Flutter)',
-    status: 'dev',
+    status: 'test',
     year: '2026',
     accent: '#ff2d6f',
     icon: '🎯',
     desc: 'Real-world laser tag where your phone camera becomes the blaster. Up to 10 friends can battle over one hotspot with no internet, or you can play solo against drones and infected that walk through your own room. The best kill of every game becomes a slow-motion clip, ready to share.',
     challenge: 'AR shooting games are fun but limited: they support few players, have no solo mode and produce nothing worth sharing.',
-    built: ['Aiming that follows the phone’s movement, so targets stay put in the room', 'Matches for 2 to 10 phones with no server and no internet', 'Solo waves of drones, infected and bosses', 'Player detection that runs on the phone', 'Kill-cam clips recorded and edited on the phone', 'An armory, gun skins and a free season pass'],
-    stack: ['Flutter', 'AR', 'Multiplayer', 'Game design'],
+    built: ['Aiming that follows the phone’s movement, so targets stay put in the room', 'Matches for 2 to 10 phones with no server and no internet', 'Solo waves of drones, infected and bosses', 'Grenades that bounce off the real floor and walls', 'Player detection that runs on the phone', 'Kill-cam clips recorded and edited on the phone', 'Daily missions, an armory, gun skins and a free season pass'],
+    stack: ['Flutter', 'AR', 'On-device AI', 'Multiplayer', 'Game design'],
     links: [],
+    metric: [{ v: '10', l: 'players without internet' }],
   },
   {
     id: 'cryptotax',
@@ -164,15 +166,15 @@ export const projects: Project[] = [
     name: 'Sillage',
     kind: 'Luxury perfume e-commerce',
     plat: 'Web store',
-    status: 'build',
+    status: 'demo',
     year: '2026',
     accent: '#b08d57',
     icon: '🌹',
     desc: 'A fragrance store that opens with “You can’t smell a website” and then makes you want to try. Each scroll plays one hour of the perfume on skin, and shoppers can use a scent finder, a layering lab and a discovery kit.',
     challenge: 'Most online perfume stores look like the same template, and none of them can make you feel a scent.',
     built: ['A scroll-driven opening that plays the scent hour by hour', 'A six-question scent finder', 'A layering lab for combining perfumes', 'Shop, wishlist, bag and checkout'],
-    stack: ['Web', 'Motion design', 'E-commerce'],
-    links: [{ label: 'Visit site', href: 'https://sillage-store.freenationsoftwares.workers.dev' }],
+    stack: ['Next.js', 'Three.js', 'Razorpay', 'Cloudflare Workers'],
+    links: [{ label: 'Visit the store', href: 'https://sillage-store.freenationsoftwares.workers.dev' }],
   },
   {
     id: 'dewra',
@@ -216,13 +218,13 @@ export const projects: Project[] = [
     year: '2026',
     accent: '#10b981',
     icon: '🧽',
-    desc: 'A conversion-focused booking site for a US home-cleaning service, with an instant quote flow, service pages and a mobile-first layout, deployed on Vercel.',
+    desc: 'A conversion-focused booking site for a US home-cleaning service, with an instant quote flow, service pages and a mobile-first layout. New bookings arrive in Telegram.',
     challenge: 'Local service businesses lose leads when booking takes too many steps.',
-    built: ['An instant quote flow in under a minute', 'Service pages built for conversion', 'A mobile-first layout', 'Deployed on Vercel'],
-    stack: ['Web', 'Lead gen', 'Vercel'],
+    built: ['An instant quote flow in under a minute', 'Service pages built for conversion', 'A mobile-first layout', 'New bookings sent straight to Telegram'],
+    stack: ['Web', 'Lead gen', 'Telegram'],
     links: [],
   },
 ];
 
-export const statusText = { live: 'Live', test: 'In testing', build: 'Built', dev: 'In development', soon: 'Launching soon' } as const;
+export const statusText = { live: 'Live', demo: 'Live demo', test: 'In testing', build: 'Built', dev: 'In development', soon: 'Launching soon' } as const;
 

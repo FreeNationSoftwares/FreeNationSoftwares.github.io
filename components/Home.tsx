@@ -167,7 +167,7 @@ function Services() {
 function Closer() {
   return (
     <section id="stories" className="sec"><div className="wrap">
-      <div style={{ marginBottom: 'clamp(28px, 4vw, 52px)' }}><h2 className="h2">Look closer</h2><p className="lead">Read how three of them were built, or drive through all twelve.</p></div>
+      <div style={{ marginBottom: 'clamp(28px, 4vw, 52px)' }}><h2 className="h2" style={{ marginBottom: 18 }}>Look closer</h2><p className="lead">Read how three of them were built, or drive through all twelve.</p></div>
       <div className="clo">
         <a className="clo-c" href="/city/"><img src="/og/city.jpg" width={1200} height={630} alt="" loading="lazy" /><span><b>Project city</b>Every building is a project. Take the car.</span></a>
         <ul className="tl">{stories.map((s) => <li key={s.id}><a href={`/stories/${s.id}/`}><img src={`/toys/${s.id}.webp`} width={900} height={760} alt="" loading="lazy" style={{ background: worlds.find((w) => w.id === s.id)!.bg }} /><span><b>{s.title}</b>{get(s.id).name}</span></a></li>)}</ul>

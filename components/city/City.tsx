@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei';
+import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { worlds } from '@/lib/worlds';
 import { projects } from '@/lib/projects';
 import { Bake, Cyl, Box, geo, hash, mat, starGeo } from '../world/kit';
-import { Guard, GL, startDpr } from '../world/base';
+import { Guard, GL, Loop, useQuality } from '../world/base';
 import { BUILD, Car, Sign, Slab } from './Buildings';
 
 /* 4 by 3 blocks. Roads run on x = -20…20 and z = -15…15, every 10 units. */
@@ -99,15 +99,15 @@ function Player({ g, onAt, calm, shadows }: { shadows: boolean; g: React.RefObje
 }
 
 export default function City({ g, seen, go, onAt, onReady, onLost }: { g: React.RefObject<Game>; seen: string[]; go: (i: number) => void; onAt: (i: number) => void; onReady: () => void; onLost: () => void }) {
-  const [dpr, setDpr] = useState(startDpr), [shadows, setShadows] = useState(true), [run, setRun] = useState(true), calm = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const q = useQuality(), [run, setRun] = useState(true), calm = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   useEffect(() => { const f = () => setRun(!document.hidden); document.addEventListener('visibilitychange', f); return () => { document.removeEventListener('visibilitychange', f); document.body.style.cursor = ''; }; }, []);
   return (
-    <Canvas shadows={shadows ? 'soft' : false} frameloop={run ? 'always' : 'never'} dpr={dpr} gl={GL} camera={{ fov: 30, near: 4, far: 130, position: [0, 43, 40] }} onCreated={() => requestAnimationFrame(onReady)}>
-      <PerformanceMonitor bounds={() => [38, 200]} flipflops={6} onDecline={() => { if (dpr > 1.05) setDpr(Math.max(1, dpr - 0.35)); else if (shadows) setShadows(false); else if (dpr > 0.7) setDpr(0.7); }} />
+    <Canvas shadows={q.kind} frameloop="never" dpr={q.dpr} gl={GL} camera={{ fov: 30, near: 4, far: 130, position: [0, 43, 40] }}>
+      <Loop run={run} q={q} onReady={onReady} />
       <Guard onLost={onLost} /><color attach="background" args={['#a9dcff']} /><fog attach="fog" args={['#a9dcff', 46, 92]} />
       <hemisphereLight args={['#ffffff', '#8f86b8', 0.5]} />
       <Environment resolution={64} frames={1}><color attach="background" args={['#8f93b0']} /><Lightformer form="rect" intensity={2.6} position={[0, 5, 1]} rotation-x={Math.PI / 2} scale={[8, 5, 1]} /></Environment>
-      <Ground />{worlds.map((w, i) => <Block key={w.id} i={i} seen={seen.includes(w.id)} go={go} />)}<Traffic g={g} /><Player g={g} onAt={onAt} calm={calm} shadows={shadows} />
+      <Ground />{worlds.map((w, i) => <Block key={w.id} i={i} seen={seen.includes(w.id)} go={go} />)}<Traffic g={g} /><Player g={g} onAt={onAt} calm={calm} shadows={q.shadows} />
     </Canvas>
   );
 }

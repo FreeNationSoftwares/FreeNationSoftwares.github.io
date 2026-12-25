@@ -12,7 +12,7 @@ const SEE: Record<string, string> = {
   shine: 'A booking, with the price changing at every choice.',
   unpass: 'A locked PDF loses its password without leaving the device.',
 };
-export default function Real({ id, name, label = 'See the real app' }: { id: string; name: string; label?: string }) {
+export default function Real({ id, name, label = 'Watch it run' }: { id: string; name: string; label?: string }) {
   const box = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false);
   return (
     <>

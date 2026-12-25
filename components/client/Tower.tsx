@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Bake, Box, Cyl, geo, mat, outBack, seg } from '../world/kit';
-import { Studio, Guard, GL, startDpr } from '../world/base';
+import { Studio, Guard, GL, Loop, useQuality } from '../world/base';
 
 /* the project as a building: one floor for each step */
 const C = ['#ffc53a', '#ff5a8a', '#2fd48a', '#46b8ff', '#ff8b35', '#b79bff'];
@@ -32,11 +32,12 @@ function Rig({ n, children }: { n: number; children: React.ReactNode }) {
   return <group scale={s} position-y={(-h / 2 + 0.45) * s} rotation-x={0.16}><group ref={r}>{children}</group></group>;
 }
 export default function Tower({ steps, onReady, onLost }: { steps: (0 | 1 | 2)[]; onReady: () => void; onLost: () => void }) {
-  const list = useMemo(() => steps.slice(0, 14), [steps]), done = list.filter((x) => x === 2).length;
+  const list = useMemo(() => steps.slice(0, 14), [steps]), done = list.filter((x) => x === 2).length, q = useQuality(), [run, setRun] = useState(true), box = useRef<HTMLDivElement>(null);
+  useEffect(() => { const io = new IntersectionObserver(([e]) => setRun(e.isIntersecting)); io.observe(box.current!); return () => io.disconnect(); }, []);
   return (
-    <Canvas shadows="soft" dpr={startDpr()} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 40 }} onCreated={() => requestAnimationFrame(onReady)}>
-      <Guard onLost={onLost} /><Studio shadows />
+    <div ref={box} style={{ position: 'absolute', inset: 0 }}><Canvas shadows={q.kind} frameloop="never" dpr={q.dpr} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 40 }}>
+      <Loop run={run} q={q} onReady={onReady} /><Guard onLost={onLost} /><Studio shadows={q.shadows} />
       <Rig n={list.length}><Box a={[4.2, 0.24, 3.2]} rd={0.1} m={mat('#7fd89b', { r: 0.8 })} position-y={-0.14} />{list.map((s, i) => <Floor key={i} i={i} s={s} />)}{done < list.length && <Crane y={(done + 1) * 0.62} />}</Rig>
-    </Canvas>
+    </Canvas></div>
   );
 }

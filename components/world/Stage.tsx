@@ -2,12 +2,11 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { worlds } from '@/lib/worlds';
 import { WORLDS } from './worlds';
 import Pile from './Pile';
-import { Studio, Guard, GL, startDpr } from './base';
+import { Studio, Guard, GL, Loop, useQuality } from './base';
 import { Live, type Act } from './kit';
 
 /* where a world sits for this window: beside the text on wide screens, above it on phones */
@@ -29,13 +28,15 @@ function usePlace(centre = false) {
 export type Drive = { tops: number[]; free: number; i: number; edge: number; p: number; on: boolean; acts: Act[]; seen: number };
 
 function World({ i, drive, place, load, warm }: { i: number; drive: React.RefObject<Drive>; place: ReturnType<typeof usePlace>; load: boolean; warm: React.RefObject<THREE.Group | null> }) {
-  const { C, s, y, ry, rx } = WORLDS[worlds[i].id], g = useRef<THREE.Group>(null!), body = useRef<THREE.Group>(null!), act = useRef<Act>(drive.current.acts[i]), live = useRef(false), age = useRef(0);
+  const { C, s, y, ry, rx } = WORLDS[worlds[i].id], g = useRef<THREE.Group>(null!), body = useRef<THREE.Group>(null!), act = useRef<Act>(drive.current.acts[i]), live = useRef(false), age = useRef(0), { gl, camera, scene } = useThree();
   const [near, setNear] = useState(false), up = load || near;
   useFrame((st) => {
     const d = i + 1 - drive.current.p, vis = Math.abs(d) < 0.98;
     if (!near && Math.abs(d) < 1.6) setNear(true);
-    // right after loading, draw it once into a single pixel: that uploads everything before anyone scrolls here
-    if (up && age.current < 4 && ++age.current === 4 && !vis) { g.current.visible = true; g.current.position.set(0, 0, 0); g.current.scale.setScalar(0.5); live.current = true; warm.current = g.current; return; }
+    // Right after loading, let the browser prepare the materials in the background, then draw it once into a single
+    // pixel. That uploads everything before anyone scrolls here.
+    if (up && age.current < 4 && ++age.current === 4 && !vis) { gl.compileAsync(g.current, camera, scene).catch(() => {}).then(() => { age.current = 5; }); return; }
+    if (age.current === 5) age.current = 6; if (age.current === 6 && !vis && !warm.current) { age.current = 7; g.current.visible = true; g.current.position.set(0, 0, 0); g.current.scale.setScalar(0.5); live.current = true; warm.current = g.current; return; }
     live.current = vis; g.current.visible = vis; if (!vis) return;
     // worlds ride on a big wheel: they come up from below, turn to face you, and roll away over the top
     const R = 9.5, a = d * 0.64, side = place.wide ? (i % 2 ? -1 : 1) : 1, t = st.clock.elapsedTime, F = place.fit(drive.current.tops[i + 1]);
@@ -54,34 +55,35 @@ function Sky({ drive, cols }: { drive: React.RefObject<Drive>; cols: THREE.Color
   return <mesh material={m} renderOrder={-1000} frustumCulled={false}><planeGeometry args={[1, 1]} /></mesh>;
 }
 
-function Wheel({ drive, shadows, onAct }: { drive: React.RefObject<Drive>; shadows: boolean; onAct: (i: number) => void }) {
-  const place = usePlace(), { size } = useThree(), pile = useRef<THREE.Group>(null!), live = useRef(true), again = useRef(false), drop = useRef(0), warm = useRef<THREE.Group | null>(null), n = useRef(0);
+function Wheel({ drive, shadows, onAct, busy }: { drive: React.RefObject<Drive>; shadows: boolean; onAct: (i: number) => void; busy: React.RefObject<boolean> }) {
+  const place = usePlace(), { size } = useThree(), pile = useRef<THREE.Group>(null!), live = useRef(true), again = useRef(false), drop = useRef(0), warm = useRef<THREE.Group | null>(null);
   const cols = useMemo(() => ['#5b41f5', ...worlds.map((w) => w.bg), '#5b41f5'].map((c) => new THREE.Color(c)), []);
   // as many toys, as big as they can be without covering the words
-  const [count, sc] = useMemo(() => { const H = 6.43, W = (H * size.width) / size.height, free = Math.max(0.12, Math.min(0.6, drive.current.free)) * H, s = Math.max(0.36, Math.min(1.16, 0.5 + W * 0.066, free * 0.43)); return [Math.round(Math.max(10, Math.min(size.width < 760 ? 20 : 34, (0.75 * free * W) / (0.62 * s * s)))), s]; }, [size, drive]);
-  // load the other worlds one by one while the visitor is still looking at the pile
+  const [count, sc] = useMemo(() => { const H = 6.43, W = (H * size.width) / size.height, free = Math.max(0.12, Math.min(0.6, drive.current.free)) * H, s = Math.max(0.36, Math.min(1.1, 0.5 + W * 0.066, free * 0.4)); return [Math.round(Math.max(10, Math.min(size.width < 760 ? 20 : 30, (0.6 * free * W) / (0.62 * s * s)))), s]; }, [size, drive]);
+  // load the other worlds one by one, but only while the page is not being scrolled
   const [ready, setReady] = useState(0);
-  useEffect(() => { if (ready >= worlds.length) return; const h = setTimeout(() => setReady(ready + 1), ready ? 260 : 900); return () => clearTimeout(h); }, [ready]);
+  useEffect(() => {
+    if (ready >= worlds.length) { busy.current = false; return; }
+    let y = scrollY, h = 0; const go = () => { const still = Math.abs(scrollY - y) < 2; y = scrollY; if (still) setReady(ready + 1); else h = window.setTimeout(go, 200); };
+    h = window.setTimeout(go, ready ? 240 : 900); return () => clearTimeout(h);
+  }, [ready, busy]);
   useFrame(({ gl, scene, camera }, dt) => {
     const D = drive.current, p = D.p, end = worlds.length + 1; D.acts.forEach((a) => { a.t += Math.min(dt, 0.06); });
     const late = p > end - 0.5; live.current = p < 0.8 || late; pile.current.visible = p < 0.95 || late; pile.current.position.y = late ? 0 : p * 6.5; pile.current.rotation.x = late ? 0 : -p * 0.5; if (late !== again.current) { again.current = late; if (late) drop.current++; }
     // arriving somewhere plays its trick once
     const k = Math.round(p); if (k !== D.seen && Math.abs(p - k) < 0.16) { D.seen = k; if (k > 0 && k <= worlds.length && D.acts[k - 1].t > 90) onAct(k - 1); }
-    // shadows at half rate look the same and cost half
-    gl.shadowMap.autoUpdate = false; if (n.current++ % 2 === 0) gl.shadowMap.needsUpdate = true;
     if (warm.current) { const w = warm.current; warm.current = null; const v = pile.current.visible; pile.current.visible = false; gl.setScissorTest(true); gl.setScissor(0, 0, 1, 1); gl.shadowMap.needsUpdate = true; gl.render(scene, camera); gl.setScissorTest(false); gl.shadowMap.needsUpdate = true; pile.current.visible = v; w.visible = false; }
   });
   return <><Studio shadows={shadows} /><Sky drive={drive} cols={cols} /><group ref={pile}><group scale={sc}><Pile live={live} count={count} scale={sc} drop={drop} /></group></group>{worlds.map((w, i) => <World key={w.id} i={i} drive={drive} place={place} load={i < ready} warm={warm} />)}</>;
 }
 
 export default function Stage({ drive, onAct, onReady, onLost }: { drive: React.RefObject<Drive>; onAct: (i: number) => void; onReady: () => void; onLost: () => void }) {
-  const [dpr, setDpr] = useState(startDpr), [shadows, setShadows] = useState(true), [run, setRun] = useState(true);
+  const q = useQuality(), [run, setRun] = useState(true), busy = useRef(true);
   useEffect(() => { const h = setInterval(() => setRun(drive.current.on && !document.hidden), 200); return () => clearInterval(h); }, [drive]);
-  // sharpness goes down first, then the shadows
   return (
-    <Canvas shadows={shadows ? 'soft' : false} frameloop={run ? 'always' : 'never'} dpr={dpr} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 60 }} eventSource={document.documentElement} eventPrefix="client" onCreated={() => requestAnimationFrame(onReady)}>
-      <PerformanceMonitor bounds={() => [38, 200]} flipflops={6} onDecline={() => { if (dpr > 1.05) setDpr(Math.max(1, dpr - 0.35)); else if (shadows) setShadows(false); else if (dpr > 0.7) setDpr(0.7); }} />
-      <Guard onLost={onLost} /><Suspense fallback={null}><Wheel drive={drive} shadows={shadows} onAct={onAct} /></Suspense>
+    <Canvas shadows={q.kind} frameloop="never" dpr={q.dpr} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 60 }} eventSource={document.documentElement} eventPrefix="client">
+      <Loop run={run} q={q} onReady={onReady} wait={busy} />
+      <Guard onLost={onLost} /><Suspense fallback={null}><Wheel drive={drive} shadows={q.shadows} onAct={onAct} busy={busy} /></Suspense>
     </Canvas>
   );
 }
@@ -100,7 +102,7 @@ function Turntable({ id, act }: { id: string; act: React.RefObject<Act> }) {
   return <group position={[place.x, place.wide ? -0.05 : 0, 0]} scale={place.wide ? F.s * 1.06 : Math.min(1.1, F.s * 1.05)}><group ref={g} position-y={y * s} scale={s}><C act={act} /></group></group>;
 }
 export function Solo({ id, act, onReady, onLost }: { id: string; act: React.RefObject<Act>; onReady: () => void; onLost: () => void }) {
-  const [dpr, setDpr] = useState(startDpr), [shadows, setShadows] = useState(true), [run, setRun] = useState(true), box = useRef<HTMLDivElement>(null);
+  const q = useQuality(), [run, setRun] = useState(true), box = useRef<HTMLDivElement>(null);
   useEffect(() => { const io = new IntersectionObserver(([e]) => setRun(e.isIntersecting)); io.observe(box.current!); return () => io.disconnect(); }, []);
-  return <div ref={box} className="solo"><Canvas shadows={shadows ? 'soft' : false} frameloop={run ? 'always' : 'never'} dpr={dpr} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 60 }} onCreated={() => requestAnimationFrame(onReady)}><PerformanceMonitor bounds={() => [38, 200]} flipflops={6} onDecline={() => { if (dpr > 1.05) setDpr(1); else setShadows(false); }} /><Guard onLost={onLost} /><Studio shadows={shadows} /><Turntable id={id} act={act} /></Canvas></div>;
+  return <div ref={box} className="solo"><Canvas shadows={q.kind} frameloop="never" dpr={q.dpr} gl={GL} camera={{ position: [0, 0, 12], fov: 30, near: 1, far: 60 }}><Loop run={run} q={q} onReady={onReady} /><Guard onLost={onLost} /><Studio shadows={q.shadows} /><Turntable id={id} act={act} /></Canvas></div>;
 }
