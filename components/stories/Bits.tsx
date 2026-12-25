@@ -30,12 +30,12 @@ export function Short() {
   );
 }
 
-/* Unpass: the file's journey */
+/* PDF Kitchen: the file's journey */
 export function Journey() {
   const [mine, setMine] = useState(false), A = mine ? ['Your phone', 'Unlocked on your phone', 'Saved on your phone'] : ['Your phone', 'Uploaded', 'A company’s server', 'Downloaded', 'Your phone'];
   return (
     <div className="dm bit">
-      <div className="bit-t" role="group" aria-label="Choose a tool"><button aria-pressed={!mine} onClick={() => setMine(false)}>A typical PDF website</button><button aria-pressed={mine} onClick={() => setMine(true)}>Unpass</button></div>
+      <div className="bit-t" role="group" aria-label="Choose a tool"><button aria-pressed={!mine} onClick={() => setMine(false)}>A typical PDF website</button><button aria-pressed={mine} onClick={() => setMine(true)}>PDF Kitchen</button></div>
       <ol className="bit-j" key={String(mine)}>{A.map((x, i) => <li key={i} className={!mine && i > 0 && i < 4 ? 'out' : ''} style={{ animationDelay: `${i * 0.12}s` }}>{x}</li>)}</ol>
       <p role="status">{mine ? 'The file never leaves the phone.' : 'The file sits on a computer you do not control. You have to trust them to delete it.'}</p>
     </div>

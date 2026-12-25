@@ -3,7 +3,7 @@
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Bake, useTick, Ball, Box, Coin, Cyl, Island, Plane, Puck, Ring, c01, geo, hash, label, mat, outBack, paint, planeGeo, seg, soft, starGeo, type WorldProps } from './kit';
-import { Bat, Bottle, CricketBall, Drone, House, Lock, Planet, Shield, Tablet, newsTex, wedge } from './objects';
+import { Chef, Bat, Bottle, CricketBall, Drone, House, Planet, Shield, Tablet, newsTex, wedge } from './objects';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const O = new THREE.Object3D();
@@ -88,26 +88,31 @@ function Bouncer({ act }: WorldProps) {
   );
 }
 
-/* ---------- Unpass: the lock on a stack of files */
-function Unpass({ act }: WorldProps) {
-  const up = useRef({ up: 0 }), lock = useRef<THREE.Group>(null!), key = useRef<THREE.Group>(null!), sh = useRef<(THREE.Group | null)[]>([]);
+/* ---------- PDF Kitchen: the chef lifts the lid and fresh PDFs fly out */
+function Kitchen({ act }: WorldProps) {
+  const chef = useRef<THREE.Group>(null!), hat = useRef<THREE.Group>(null!), lid = useRef<THREE.Group>(null!), spoon = useRef<THREE.Group>(null!), sh = useRef<(THREE.Group | null)[]>([]), puff = useRef<(THREE.Mesh | null)[]>([]);
   const page = useMemo(() => mat('#ffffff', { r: 0.8, map: paint(300, 400, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 400); g.fillStyle = '#ff4d5e'; g.fillRect(26, 28, 96, 46); g.fillStyle = '#fff'; g.font = '800 34px "Gabarito Variable", sans-serif'; g.fillText('PDF', 42, 63); g.fillStyle = '#c4caea'; for (let i = 0; i < 12; i++) g.fillRect(26, 104 + i * 22, 248 - (i % 4) * 34, 9); }) }), []);
-  const FROM = 7;
+  const FROM = 7, X = 0.86, Z = 0.42;
   useTick((st) => {
-    const a = act.current!.t, t = st.clock.elapsedTime, turn = soft(seg(a, 0.35, 0.8)), open = outBack(seg(a, 0.8, 1.15)) * (a >= 0.8 ? 1 : 0), shut = soft(seg(a, 4.4, 4.9)), v = Math.max(0, open * (1 - shut));
-    up.current.up = v; lock.current.position.y = 0.98 + Math.sin(t * 1.3) * 0.04 + v * 0.2; lock.current.rotation.set(0, Math.sin(t * 0.6) * 0.22, Math.sin(t * 0.9) * 0.02);
-    key.current.position.set(0.02, 0.13, 1.15 - soft(seg(a, 0, 0.35)) * 0.52 + shut * 0.52 + Math.sin(t * 2) * 0.03); key.current.rotation.z = turn * (1 - shut) * 1.57;
-    sh.current.forEach((g, i) => { if (!g) return; const q = soft(seg(a, 0.95 + i * 0.07, 1.9 + i * 0.07)) * (1 - soft(seg(a, 4 + i * 0.05, 4.8 + i * 0.05))), th = (i / FROM) * 6.28 + t * 0.25; g.position.set(Math.cos(th) * 1.95 * q, 0.08 + i * 0.05 + q * (1 + (i % 3) * 0.62), (Math.sin(th) * 0.7 - 1.15) * q - 0.1); g.rotation.set(-Math.PI / 2 * (1 - q) + q * (0.1 + Math.sin(t + i) * 0.2), q * Math.cos(th) * 0.7, (hash(i) - 0.5) * 0.24 + q * (hash(i + 5) - 0.5) * 0.8); });
+    const a = act.current!.t, t = st.clock.elapsedTime, up = outBack(seg(a, 0.3, 0.7)) * (a >= 0.3 ? 1 : 0) * (1 - soft(seg(a, 4.6, 5.1))), hop = Math.sin(seg(a, 0.25, 0.75) * Math.PI);
+    chef.current.position.y = hop * 0.34 + Math.abs(Math.sin(t * 1.6)) * 0.03; chef.current.rotation.set(0, 0.16 + Math.sin(t * 0.7) * 0.1, Math.sin(t * 1.6) * 0.03);
+    hat.current.position.y = 1.56 + Math.sin(seg(a, 0.32, 0.95) * Math.PI) * 0.4; hat.current.rotation.z = Math.sin(t * 1.6 + 0.6) * 0.04 + hop * 0.12;
+    const rattle = a > 5 ? Math.max(0, Math.sin(t * 1.1)) * Math.sin(t * 26) * 0.012 : 0;
+    lid.current.position.set(X + up * 0.72, 0.86 + up * 1.05 + Math.abs(rattle), Z - up * 0.35); lid.current.rotation.set(0, 0, -up * 0.75 + rattle);
+    spoon.current.rotation.set(0.3 + Math.cos(t * 2.2) * 0.1, 0, 0.42 + Math.sin(t * 2.2) * 0.12);
+    sh.current.forEach((g, i) => { if (!g) return; const q = soft(seg(a, 0.5 + i * 0.1, 1.5 + i * 0.1)) * (1 - soft(seg(a, 4 + i * 0.05, 4.7 + i * 0.05))), th = (i / FROM) * 6.28 + t * 0.3; g.visible = q > 0.01; g.scale.setScalar(0.3 + q * 0.42); g.position.set(X + (Math.cos(th) * 1.75 - X) * q, 0.6 + q * (1.35 + (i % 3) * 0.6) + Math.sin(q * Math.PI) * 0.5, Z + (Math.sin(th) * 0.45 - 1.05 - Z) * q); g.rotation.set(0.1 + Math.sin(t + i) * 0.2, Math.cos(th) * 0.6 + (1 - q) * 4, (hash(i + 5) - 0.5) * 0.8); });
+    puff.current.forEach((m, i) => { if (!m) return; const k = (t * 0.42 + i / 4) % 1; m.position.set(X + Math.sin(k * 5 + i * 2) * 0.16, 1.02 + k * 1.1, Z); m.scale.setScalar(0.35 + k * 0.9); m.visible = a > 5.2 || a < 0.3; });
   });
-  const gold = mat('#ffc53a', { r: 0.25, m: 0.55 });
+  const pot = mat('#4f46e5', { r: 0.28, m: 0.1 }), dark = mat('#312e81', { r: 0.35 }), gold = mat('#f59e0b', { r: 0.3, m: 0.25 });
   return (
     <group>
-      <Island c="#dfe5ff" side="#8e9df5" />
-      {Array.from({ length: FROM }, (_, i) => <group key={i} ref={(g) => { sh.current[i] = g; }}><Bake k="page"><Box a={[1.45, 1.92, 0.03]} rd={0.012} m={mat('#fff', { r: 0.8 })} /><mesh geometry={geo('pg', () => new THREE.PlaneGeometry(1.38, 1.84))} material={page} position-z={0.018} receiveShadow /></Bake></group>)}
-      <group ref={lock} scale={1.12}>
-        <Lock turn={up} />
-        <group ref={key}><Bake k="key"><Cyl a={[0.045, 0.045, 0.62]} n={16} m={gold} rotation-x={Math.PI / 2} /><Ring a={[0.17, 0.05]} m={gold} position-z={0.45} rotation-y={Math.PI / 2} /><Box a={[0.05, 0.16, 0.07]} rd={0.015} m={gold} position={[0, -0.09, -0.22]} /><Box a={[0.05, 0.12, 0.06]} rd={0.015} m={gold} position={[0, -0.07, -0.1]} /></Bake></group>
-      </group>
+      <Island c="#e3e8ff" side="#8e9df5" />
+      <group position={[-0.62, 0, -0.35]}><group ref={chef}><Chef hat={hat as any} scale={1.02} /></group></group>
+      <Bake k="pot" position={[X, 0, Z]}><Puck a={[0.74, 0.12]} m={dark} position-y={0.06} /><Cyl a={[0.66, 0.6, 0.68]} m={pot} position-y={0.46} /><Ring a={[0.66, 0.045]} m={gold} rotation-x={Math.PI / 2} position-y={0.8} /><Cyl a={[0.62, 0.62, 0.02]} m={mat('#ffe3a6', { r: 0.7 })} position-y={0.805} still />{[-1, 1].map((k) => <Ring key={k} a={[0.13, 0.045]} m={gold} position={[k * 0.72, 0.6, 0]} rotation-x={Math.PI / 2} />)}</Bake>
+      <group ref={lid} position={[X, 0.86, Z]}><Bake k="lid"><Cyl a={[0.34, 0.68, 0.16]} m={pot} position-y={0.06} /><Cyl a={[0.68, 0.68, 0.05]} m={gold} position-y={-0.03} /><Ball a={0.1} m={gold} n={20} position-y={0.22} /></Bake></group>
+      <group ref={spoon} position={[0.28, 0.98, 0.12]}><Bake k="spoon"><Cyl a={[0.04, 0.04, 0.95]} n={14} m={mat('#c98a4b', { r: 0.8 })} position-y={0.1} /><Ball a={0.13} m={mat('#ffffff', { r: 0.55 })} n={20} position-y={-0.12} /><Ball a={0.13} m={mat('#c98a4b', { r: 0.8 })} n={20} position-y={0.62} scale={[1, 1.35, 0.45]} /></Bake></group>
+      {[0, 1, 2, 3].map((i) => <mesh key={i} ref={(m) => { puff.current[i] = m; }} geometry={geo('puff', () => new THREE.SphereGeometry(0.15, 16, 12))} material={mat('#ffffff', { o: 0.42, r: 1 })} />)}
+      {Array.from({ length: FROM }, (_, i) => <group key={i} ref={(g) => { sh.current[i] = g; }} visible={false}><Bake k="page"><Box a={[1.45, 1.92, 0.03]} rd={0.012} m={mat('#fff', { r: 0.8 })} /><mesh geometry={geo('pg', () => new THREE.PlaneGeometry(1.38, 1.84))} material={page} position-z={0.018} receiveShadow /></Bake></group>)}
     </group>
   );
 }
@@ -355,7 +360,7 @@ function AutoPost({ act }: WorldProps) {
 }
 
 export const WORLDS: Record<string, { C: (p: WorldProps) => React.ReactNode; s: number; y: number; ry: number; rx: number }> = {
-  cryptora: { C: Cryptora, s: 0.98, y: -1.35, ry: -0.35, rx: 0.2 }, bouncer: { C: Bouncer, s: 0.76, y: -0.95, ry: 0.42, rx: 0.42 }, unpass: { C: Unpass, s: 1.05, y: -1.25, ry: -0.3, rx: 0.2 }, laserblitz: { C: LaserBlitz, s: 0.86, y: -1.2, ry: -0.48, rx: 0.34 },
+  cryptora: { C: Cryptora, s: 0.98, y: -1.35, ry: -0.35, rx: 0.2 }, bouncer: { C: Bouncer, s: 0.76, y: -0.95, ry: 0.42, rx: 0.42 }, unpass: { C: Kitchen, s: 0.96, y: -1.3, ry: -0.12, rx: 0.16 }, laserblitz: { C: LaserBlitz, s: 0.86, y: -1.2, ry: -0.48, rx: 0.34 },
   autoforward: { C: AutoForward, s: 0.95, y: -1.15, ry: 0.35, rx: 0.32 }, jyotara: { C: Jyotara, s: 1, y: -1.15, ry: 0, rx: 0.42 }, sillage: { C: Sillage, s: 0.98, y: -1.35, ry: 0.1, rx: 0.12 }, rugguard: { C: RugGuard, s: 1, y: -0.95, ry: -0.35, rx: 0.5 },
   cryptotax: { C: CryptoTax, s: 1, y: -1.25, ry: 0.25, rx: 0.3 }, dewra: { C: Dewra, s: 0.95, y: -1.4, ry: 0.2, rx: 0.18 }, shine: { C: Shine, s: 0.98, y: -1.2, ry: -0.45, rx: 0.28 }, autopost: { C: AutoPost, s: 0.92, y: -1.35, ry: -0.3, rx: 0.16 },
 };

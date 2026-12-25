@@ -36,18 +36,19 @@ export const stories: Story[] = [
   },
   {
     id: 'unpass', title: 'A PDF app that never sees your files', seo: 'Case Study: Building a Privacy-First PDF App for Google Play',
-    lead: 'Every PDF tool has to answer one question: where does my file go? For Unpass the answer is nowhere.',
-    facts: [['178', 'countries on Google Play'], ['0', 'files uploaded'], ['17', 'PDF and photo tools']],
+    lead: 'Every PDF tool has to answer one question: where does my file go? For PDF Kitchen the answer is nowhere.',
+    facts: [['178', 'countries on Google Play'], ['0', 'files uploaded'], ['18', 'PDF and photo tools']],
     parts: [
       { h: 'The problem', p: ['People unlock bank statements, sign contracts and shrink ID photos with free websites. Most of those sites send the file to a server first.', 'I wanted the same tools with the file staying on the phone.'], demo: true },
       { h: 'What broke, and how I fixed it', p: [], list: [
         ['It worked for me and crashed for users', 'The test version was fine, but the Play Store version crashed as it opened. Android shrinks an app before release, and it had thrown away a piece that the ads library needed. I kept that piece, and added a robot that opens the app on a virtual phone to catch this before a release.'],
-        ['Too many permissions', 'Google Play is strict about apps that ask to see all your photos. Unpass now uses the phone’s own photo picker, so it sees only the pictures you choose.'],
+        ['Too many permissions', 'Google Play is strict about apps that ask to see all your photos. The app now uses the phone’s own photo picker, so it sees only the pictures you choose.'],
         ['One download for every phone', 'The first file carried code for every type of phone. It is now split, so each phone downloads only its own part.'],
       ] },
+      { h: 'A name people look for', p: ['The app was born as Unpass. The name made sense to me, but nobody searching for PDF tools types it, and it says nothing about the other seventeen things the app can do.', 'So in December it became PDF Kitchen, with a small chef as its face, a new home screen and seven languages. The app underneath and everyone’s files stayed the same.'] },
       { h: 'Growing without a budget', p: ['There is a companion website with the same tools, written so that people find it when they search for a task. The app earns with ads that appear after a job is finished, not in the middle of it.'] },
-      { h: 'Where it is now', p: ['Unpass is live on Google Play and on the web. It started with two tools and now has seventeen, plus a camera scanner that finds the edges of a page by itself.'] },
+      { h: 'Where it is now', p: ['It is live on Google Play and on the web. It started with two tools and now has eighteen, plus a camera scanner that finds the edges of a page by itself.'] },
     ],
-    dates: [['10 Oct', 'First version: unlock and protect a PDF'], ['13 Oct', 'Version 1.0.1 with PDF to image'], ['6 Nov', 'Dark mode and seven new tools'], ['12 Nov', 'Camera scanner'], ['23 Dec', 'New design, new icon, open any PDF with Unpass']],
+    dates: [['10 Oct', 'First version: unlock and protect a PDF'], ['13 Oct', 'Version 1.0.1 with PDF to image'], ['6 Nov', 'Dark mode and seven new tools'], ['12 Nov', 'Camera scanner'], ['23 Dec', 'New design, new icon, open any PDF with the app'], ['25 Dec', 'New name PDF Kitchen, a chef for an icon and seven languages']],
   },
 ];

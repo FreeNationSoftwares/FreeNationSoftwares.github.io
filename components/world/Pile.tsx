@@ -5,12 +5,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { Live, Coin, Plane, geo, hash, mat, starGeo } from './kit';
-import { Bat, Bottle, CricketBall, Drone, House, Lock, News, Planet, Shield, Tablet } from './objects';
+import { Bat, Chef, Bottle, CricketBall, Drone, House, News, Planet, Shield, Tablet } from './objects';
 
 /* every product as one toy: [what to draw, half size of its physics box (one number = ball)] */
 type Toy = [() => React.ReactNode, number | [number, number, number]];
 const TOYS: Toy[] = [
-  [() => <Lock position-y={-0.2} scale={0.78} />, [0.52, 0.58, 0.24]],
+  [() => <Chef position-y={-0.86} scale={0.7} />, [0.52, 0.88, 0.34]],
   [() => <CricketBall scale={1.35} />, 0.41],
   [() => <Drone scale={0.95} />, [0.72, 0.3, 0.42]],
   [() => <Planet s={1.2} />, 0.46],
@@ -28,7 +28,7 @@ const TOYS: Toy[] = [
   [() => <CricketBall scale={1.1} />, 0.34],
   [() => <Planet s={0.95} c="#8f7bff" ring="#ffd1f0" />, 0.38],
   [() => <Drone scale={0.72} />, [0.54, 0.24, 0.32]],
-  [() => <Lock position-y={-0.16} scale={0.6} />, [0.4, 0.45, 0.19]],
+  [() => <Chef position-y={-0.62} scale={0.5} />, [0.38, 0.64, 0.24]],
   [() => <Plane c="#ffffff" scale={1.15} />, [0.44, 0.14, 0.3]],
   [() => <Tablet s={1.1} />, [0.36, 0.12, 0.36]],
   [() => <Coin s={1.15} sign="M" c="#ffffff" d="#6a5cff" />, [0.48, 0.1, 0.48]],

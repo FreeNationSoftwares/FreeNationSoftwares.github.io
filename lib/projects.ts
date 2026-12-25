@@ -23,16 +23,16 @@ export const projects: Project[] = [
   {
     id: 'unpass',
     cat: ['apps', 'web'],
-    name: 'Unpass',
+    name: 'PDF Kitchen',
     kind: 'Privacy-first PDF & photo toolkit',
     plat: 'Web + Android',
     status: 'live',
     year: '2026',
-    accent: '#6366f1',
-    icon: '📄',
-    desc: 'Scan, sign, unlock, merge, compress and convert PDFs and photos with every file processed on the device and never uploaded. It is live as a website and as an Android app.',
+    accent: '#4f46e5',
+    icon: '🧑‍🍳',
+    desc: 'Scan, sign, unlock, merge, compress and convert PDFs and photos, with every file processed on the device and never uploaded. It is live as a website and as an Android app. It started life as Unpass and got a new name, a new look and seven languages in December 2026.',
     challenge: 'Most PDF tools upload your private documents to a server. People wanted the same tools without the privacy risk.',
-    built: ['Seventeen PDF and photo tools, from unlock and merge to sign and watermark', 'Camera scanning with automatic edge detection', 'Open any PDF straight into the app, then chain tools on the result', 'All processing happens on the device, with no uploads', 'Light and dark themes, plus a companion website', 'AdMob monetization and SEO-led growth'],
+    built: ['Eighteen PDF and photo tools, from unlock and merge to sign and watermark', 'Camera scanning with automatic edge detection', 'Open any PDF straight into the app, then chain tools on the result', 'Unlock a whole batch at once, with a history of finished files', 'All processing happens on the device, with no uploads', 'Seven languages, light and dark themes, plus a companion website', 'AdMob monetization and SEO-led growth'],
     stack: ['Flutter', 'Android', 'Web', 'On-device processing', 'AdMob', 'SEO'],
     links: [
       { label: 'Visit site', href: 'https://unpasstools.com' },
@@ -41,6 +41,7 @@ export const projects: Project[] = [
     metric: [
       { v: '178', l: 'countries on Google Play' },
       { v: '0', l: 'files uploaded' },
+      { v: '7', l: 'languages' },
     ],
   },
   {
@@ -204,7 +205,7 @@ export const projects: Project[] = [
     icon: '📈',
     desc: 'A hands-free content engine that finds the day\'s biggest crypto story, writes a post with AI and publishes it to crypto social platforms on a schedule. It costs $0 to host.',
     challenge: 'Keeping a crypto page active needs fresh, accurate posts every day, which takes hours.',
-    built: ['Finds and ranks the day\'s biggest story', 'Writes the post with AI', 'Publishes automatically on a schedule', 'Runs on GitHub Actions at $0 hosting cost'],
+    built: ['Finds and ranks the day\'s biggest story', 'Writes the post with AI, from real market numbers only', 'Draws its own price charts and stats cards', 'Remembers what it posted, so nothing repeats', 'Learns which kinds of post do best and makes more of them', 'Runs on GitHub Actions at $0 hosting cost'],
     stack: ['GitHub Actions', 'Claude AI', 'Automation'],
     links: [],
   },

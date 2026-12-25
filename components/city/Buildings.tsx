@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import type { ThreeElements } from '@react-three/fiber';
 import { Bake, Ball, Box, Coin, Cyl, Plane, Puck, Ring, geo, label, mat, starGeo, useTick } from '../world/kit';
-import { Bottle, CricketBall, Drone, House, Lock, News, Planet, Shield, Tablet } from '../world/objects';
+import { Bottle, Chef, CricketBall, Drone, House, News, Planet, Shield, Tablet } from '../world/objects';
 
 type S = Omit<ThreeElements['mesh'], 'args'> & { a: [number, number, number]; m: THREE.Material };
 /* plain box for small parts, far fewer triangles than the rounded one */
@@ -28,7 +28,7 @@ function Stadium() {
   const stand = geo('stand', () => new THREE.LatheGeometry([[1.95, 0.25], [2.35, 0.7], [2.35, 0.95], [2.9, 1.5], [2.98, 1.5], [2.98, 0]].map(([x, y]) => new THREE.Vector2(x, y)), 56));
   return <><Bake k="c-stad"><mesh geometry={stand} material={mat('#3d7bff', { r: 0.6, side: THREE.DoubleSide })} /><Ring a={[2.96, 0.08]} m={mat('#ffffff')} rotation-x={Math.PI / 2} position-y={1.52} /><Puck a={[2, 0.24]} m={mat('#38d573', { r: 0.8 })} position-y={0.14} /><Slab a={[0.42, 0.02, 1.7]} m={mat('#eed79a', { r: 0.9 })} position-y={0.275} />{[-0.75, 0.75].map((z) => [-0.1, 0, 0.1].map((x) => <Cyl key={`${z}${x}`} a={[0.02, 0.02, 0.34]} n={6} m={mat('#fff')} position={[x, 0.44, z]} />))}{[[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]].map(([x, z]) => <group key={`${x}${z}`} position={[x, 0, z]} rotation-y={Math.atan2(-x, -z)}><Cyl a={[0.06, 0.09, 3.4]} n={10} m={mat('#dfe6f5')} position-y={1.7} /><Slab a={[0.9, 0.5, 0.12]} m={mat('#fff6cf', { e: 0.9 })} position-y={3.5} /></group>)}</Bake><group ref={b}><CricketBall scale={1.1} /></group></>;
 }
-const Vault = () => <><Bake k="c-vault"><Box a={[4.4, 2.7, 3.6]} rd={0.18} m={mat('#eceeff', { r: 0.5 })} position-y={1.35} /><Win w={4.4} d={3.6} cols={4} rows={1} y={2.15} c="#6a63ff" /><Cyl a={[0.85, 0.85, 0.24]} n={40} m={mat('#b9c0e6', { r: 0.25, m: 0.7 })} rotation-x={Math.PI / 2} position={[0, 0.98, 1.85]} /><Ring a={[0.55, 0.07]} m={mat('#4b45f2')} position={[0, 0.98, 2]} />{[0, 1, 2].map((i) => <Slab key={i} a={[1.1, 0.09, 0.09]} m={mat('#4b45f2')} position={[0, 0.98, 2]} rotation-z={(i * Math.PI) / 3} />)}</Bake><Lock position={[0, 3.5, 0]} scale={1.45} /></>;
+const Diner = () => <><Bake k="c-diner"><Box a={[4.4, 1.9, 3.6]} rd={0.16} m={mat('#eef0ff', { r: 0.6 })} position-y={0.95} /><Slab a={[4.6, 0.2, 3.8]} m={mat('#4f46e5')} position-y={1.95} />{[-1.8, -1.2, -0.6, 0, 0.6, 1.2, 1.8].map((x, i) => <Slab key={x} a={[0.6, 0.08, 0.95]} m={mat(i % 2 ? '#ffffff' : '#f59e0b', { r: 0.8 })} position={[x, 1.52, 2.1]} rotation-x={0.42} />)}<Slab a={[1.5, 0.8, 0.08]} m={mat('#fff3c4', { e: 0.6 })} position={[-1.1, 0.82, 1.82]} /><Slab a={[0.9, 1.2, 0.08]} m={mat('#4f46e5')} position={[1.05, 0.62, 1.82]} /></Bake><Chef position={[0, 2.02, 0]} scale={1.12} /></>;
 function Arena() {
   const g = useRef<THREE.Group>(null!);
   useTick(({ clock }) => { g.current.rotation.y = clock.elapsedTime * 0.7; g.current.position.y = 3.5 + Math.sin(clock.elapsedTime * 2) * 0.2; });
@@ -72,7 +72,7 @@ function Press() {
   return <><Bake k="c-press"><Box a={[4.8, 2, 3.4]} m={mat('#ff8a70', { r: 0.55 })} position-y={1} /><Win w={4.8} d={3.4} cols={5} rows={1} y={1.3} /><Door z={1.72} c="#5a160b" w={1.1} h={1.2} /><Slab a={[5, 0.2, 3.6]} m={mat('#5a160b')} position-y={2.08} />{[-1.9, -1.1].map((x) => <group key={x} position={[x, 0, -1]}><Cyl a={[0.24, 0.3, 2.2]} n={20} m={mat('#ffffff')} position-y={3.1} /><Cyl a={[0.26, 0.26, 0.3]} n={20} m={mat('#ff3d2e')} position-y={3.8} /></group>)}<Slab a={[0.16, 0.9, 0.3]} m={mat('#17181d')} position={[-0.55, 2.6, 0.5]} /><Slab a={[0.16, 0.9, 0.3]} m={mat('#17181d')} position={[2.15, 2.6, 0.5]} /></Bake><group ref={g} position={[0.8, 3, 0.5]}><News s={2.6} /></group></>;
 }
 
-export const BUILD: Record<string, React.ComponentType> = { cryptora: Bank, bouncer: Stadium, unpass: Vault, laserblitz: Arena, autoforward: Post, jyotara: Dome, sillage: Perfume, rugguard: Police, cryptotax: TaxOffice, dewra: Glass, shine: Clean, autopost: Press };
+export const BUILD: Record<string, React.ComponentType> = { cryptora: Bank, bouncer: Stadium, unpass: Diner, laserblitz: Arena, autoforward: Post, jyotara: Dome, sillage: Perfume, rugguard: Police, cryptotax: TaxOffice, dewra: Glass, shine: Clean, autopost: Press };
 
 export function Sign({ text, bg, ink }: { text: string; bg: string; ink: string }) {
   const m = useMemo(() => mat('#ffffff', { r: 0.6, map: label(text, 768, 128, 84, ink, bg) }), [text, bg, ink]);

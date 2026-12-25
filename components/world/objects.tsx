@@ -8,19 +8,26 @@ import { Bake, useTick, Ball, Box, Coin, Cyl, Puck, Ring, geo, label, mat, paint
 /* the things that appear both in the pile and in their own world */
 type G = ThreeElements['group'];
 
-export function Lock({ open = 0, turn, ...p }: { open?: number; turn?: React.RefObject<{ up: number }> } & G) {
-  const sh = useRef<THREE.Group>(null!);
-  useTick(() => { const v = turn?.current.up ?? open; sh.current.position.y = 0.62 + v * 0.34; sh.current.rotation.y = v * 0.9; });
-  const steel = mat('#e9ecff', { r: 0.2, m: 0.85 }), body = mat('#4b45f2', { r: 0.28 });
+/* PDF Kitchen's chef: a page with a hat. Stands on its feet at y = 0. */
+export function Chef({ hat, ...p }: { hat?: React.Ref<THREE.Group> } & G) {
+  const eyes = useRef<THREE.Group>(null!), white = mat('#ffffff', { r: 0.55, e: 0.16 }), amber = mat('#f59e0b', { r: 0.4 }), ink = mat('#312e81', { r: 0.4 });
+  const tag = useMemo(() => mat('#ffffff', { r: 0.5, map: label('PDF', 256, 112, 92, '#ffffff', '#f59e0b') }), []);
+  const page = () => { const w = 0.72, b = 0, t = 1.6, r = 0.17, c = 0.36, q = new THREE.Shape(); q.moveTo(-w + r, b); q.lineTo(w - c, b); q.lineTo(w, b + c); q.lineTo(w, t - r); q.quadraticCurveTo(w, t, w - r, t); q.lineTo(-w + r, t); q.quadraticCurveTo(-w, t, -w, t - r); q.lineTo(-w, b + r); q.quadraticCurveTo(-w, b, -w + r, b); return new THREE.ExtrudeGeometry(q, { depth: 0.26, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 3, curveSegments: 10 }); };
+  const fold = () => { const w = 0.75, c = 0.38, q = new THREE.Shape(); q.moveTo(w - c, -0.02); q.lineTo(w, c - 0.02); q.lineTo(w - c + 0.07, c - 0.02); q.quadraticCurveTo(w - c, c - 0.02, w - c, c - 0.09); q.closePath(); return new THREE.ExtrudeGeometry(q, { depth: 0.04, bevelEnabled: false }); };
+  useTick(({ clock }) => { const k = clock.elapsedTime % 3.7; eyes.current.scale.y = k < 0.14 ? 0.12 : 1; });
   return (
     <group {...p}>
-      <group ref={sh} position={[-0.36, 0.62, 0]}><Bake k="shackle" position-x={0.36}>
-        <mesh geometry={geo('shackle', () => new THREE.TorusGeometry(0.36, 0.1, 18, 40, Math.PI))} material={steel} position-y={0.34} castShadow />
-        <Cyl a={[0.1, 0.1, 0.5]} m={steel} position={[-0.36, 0.1, 0]} /><Cyl a={[0.1, 0.1, 0.36]} m={steel} position={[0.36, 0.17, 0]} />
+      <Bake k="chef">
+        <mesh geometry={geo('chefp', page)} material={white} position-z={-0.13} castShadow receiveShadow /><mesh geometry={geo('cheff', fold)} material={mat('#aebdff', { r: 0.6 })} position-z={0.165} />
+        <Ring a={[0.21, 0.034]} m={ink} arc={Math.PI * 0.72} rotation-z={Math.PI * 1.14} position={[0, 1.0, 0.18]} still />{[-1, 1].map((k) => <Ball key={k} a={0.034} m={ink} n={12} position={[k * 0.190, 0.911, 0.18]} still />)}
+        <Box a={[0.84, 0.37, 0.07]} rd={0.09} m={amber} position={[-0.17, 0.42, 0.18]} still /><mesh geometry={geo('cheft', () => new THREE.PlaneGeometry(0.7, 0.3))} material={tag} position={[-0.17, 0.42, 0.218]} />
+      </Bake>
+      <group ref={eyes} position={[0, 1.12, 0.18]}><Bake k="chefe">{[-0.27, 0.27].map((x) => <Ball key={x} a={0.07} m={ink} n={18} position-x={x} still />)}</Bake></group>
+      <group ref={hat} position={[0, 1.56, 0]}><Bake k="chefh">
+        <Cyl a={[0.5, 0.5, 0.24]} m={amber} position-y={0.12} /><Cyl a={[0.55, 0.46, 0.56]} m={white} position-y={0.48} />
+        <Ball a={0.4} m={white} position={[0, 0.98, 0]} /><Ball a={0.33} m={white} position={[-0.38, 0.84, 0.02]} /><Ball a={0.33} m={white} position={[0.38, 0.84, 0.02]} /><Ball a={0.3} m={white} position={[0, 0.84, 0.28]} /><Ball a={0.3} m={white} position={[0, 0.84, -0.26]} />
+        {[-0.2, 0, 0.2].map((x) => <Cyl key={x} a={[0.025, 0.025, 0.3]} n={8} m={mat('#c7d2fe', { r: 0.6 })} position={[x, 0.45, Math.sqrt(0.26 - x * x)]} still />)}
       </Bake></group>
-      <Bake k="lock"><Box a={[1.3, 1.08, 0.56]} rd={0.2} m={body} />
-      <Cyl a={[0.2, 0.2, 0.06]} m={mat('#ffc53a', { r: 0.3, m: 0.4 })} rotation-x={Math.PI / 2} position={[0, 0.08, 0.29]} />
-      <Cyl a={[0.075, 0.075, 0.03]} m={mat('#17143f')} rotation-x={Math.PI / 2} position={[0, 0.11, 0.325]} still /><Box a={[0.07, 0.17, 0.03]} rd={0.02} m={mat('#17143f')} position={[0, 0.01, 0.325]} still /></Bake>
     </group>
   );
 }

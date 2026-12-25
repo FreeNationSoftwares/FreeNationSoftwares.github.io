@@ -3,7 +3,7 @@ export type Service = { slug: string; world: string; type: number; name: string;
 export const services: Service[] = [
   { slug: 'android-app-developer', world: 'bouncer', type: 0, name: 'Android apps', h1: 'Android apps, built and published.', title: 'Freelance Android App Developer (Flutter)',
     line: 'Flutter apps with ads or subscriptions, taken all the way to a Play Store release.',
-    intro: 'I design the screens, write the app, connect the backend and take it through Google Play review. Unpass went that whole way and is on Google Play in 178 countries.',
+    intro: 'I design the screens, write the app, connect the backend and take it through Google Play review. PDF Kitchen went that whole way and is on Google Play in 178 countries.',
     get: ['Screens designed for your brand, in light and dark', 'Ads with AdMob, or subscriptions with Play Billing', 'A backend, login and push alerts when you need them', 'Store listing, privacy policy and signed builds', 'Closed testing handled through to production approval', 'The full source code in your GitHub'],
     demo: 'bouncer', proof: ['unpass', 'bouncer', 'laserblitz', 'jyotara'],
     faq: [['Can you publish it under my own account?', 'Yes. The app goes out under your Play Console account, so it belongs to you from day one. I guide you through opening one if you do not have it.'], ['Can I earn from the app?', 'Yes. I add banner, full-screen and rewarded ads with AdMob, subscriptions with Play Billing, or both.'], ['What about iPhone?', 'I build in Flutter, so most of the code can be reused for an iPhone version later. That is quoted separately.']] },

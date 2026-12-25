@@ -10,7 +10,7 @@ const SEE: Record<string, string> = {
   sillage: 'Eight hours of a perfume in one scroll, then the scent finder.',
   dewra: 'A tablet dissolves as you scroll, in two minutes of page time.',
   shine: 'A booking, with the price changing at every choice.',
-  unpass: 'A locked PDF loses its password without leaving the device.',
+  unpass: 'A tour of the kitchen, then a locked PDF loses its password without leaving the device.',
 };
 export default function Real({ id, name, label = 'Watch it run' }: { id: string; name: string; label?: string }) {
   const box = useRef<HTMLDialogElement>(null), [open, setOpen] = useState(false);
