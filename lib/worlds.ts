@@ -2,7 +2,7 @@
 export type World = { id: string; bg: string; ink: string; verb: string; line: string; again?: number };
 export const worlds: World[] = [
   { id: 'cryptora', bg: '#0a7f5f', ink: '#ffffff', verb: 'Pay with a coin', line: 'A crypto payment gateway. The customer pays in USDT or USDC, and the money lands straight in the shop’s own wallet.' },
-  { id: 'bouncer', bg: '#0b6b3a', ink: '#ffffff', verb: 'Hit a six', line: 'A cricket app with ball-by-ball scores, where every four, six and wicket plays out as an animation. It speaks 8 languages.' },
+  { id: 'bouncer', bg: '#0b6b3a', ink: '#ffffff', verb: 'Play a ball', line: 'A cricket app with ball-by-ball scores, where every four, six and wicket plays out as an animation. It speaks 8 languages.' },
   { id: 'unpass', bg: '#b8c3ff', ink: '#12143a', verb: 'Cook a PDF', line: 'Eighteen PDF and photo tools in one kitchen, on Android and the web. Files never leave the phone.' },
   { id: 'laserblitz', bg: '#3b0f73', ink: '#ffffff', verb: 'Release drones', line: 'Laser tag in your real room. Your phone camera is the blaster, and up to 10 friends can join without internet.' },
   { id: 'autoforward', bg: '#1470e8', ink: '#ffffff', verb: 'Send a post', line: 'A Telegram bot that copies posts from one channel to many, cleaned up on the way. It has paying users.' },

@@ -112,9 +112,15 @@ export function newsTex() {
   return nt;
 }
 
-export function Shield(p: G) {
+/* the big wallet, nose towards +x */
+export function Whale(p: G) {
+  const b = mat('#2f6bff', { r: 0.4 }), w = mat('#dbe9ff', { r: 0.6 }), ink = mat('#101a4a');
+  return <group {...p}><Bake k="whale"><Ball a={0.5} m={b} scale={[1.35, 0.92, 0.95]} /><Ball a={0.47} m={w} scale={[1.28, 0.72, 0.9]} position={[0.06, -0.13, 0]} still /><mesh geometry={geo('wtail', () => new THREE.ConeGeometry(0.26, 0.75, 20))} material={b} position={[-0.75, 0.12, 0]} rotation-z={1.2} castShadow />{[-1, 1].map((k) => <group key={k}><Ball a={0.2} m={b} n={18} scale={[1, 0.28, 1.35]} position={[-1.08, 0.34, k * 0.2]} rotation-x={k * 0.3} /><Ball a={0.1} m={mat('#ffffff')} n={14} position={[0.4, 0.13, k * 0.36]} still /><Ball a={0.055} m={ink} n={12} position={[0.44, 0.14, k * 0.42]} still /><Ball a={0.18} m={b} n={16} scale={[0.7, 0.25, 1.3]} position={[0.1, -0.3, k * 0.45]} rotation-x={k * 0.6} /></group>)}<Coin s={0.5} position={[0.1, 0.62, 0]} rotation={[Math.PI / 2, 0, 0]} /></Bake></group>;
+}
+
+export function Shield({ bad = false, ...p }: { bad?: boolean } & G) {
   const g = geo('shield', () => { const s = new THREE.Shape(); s.moveTo(0, 0.62); s.bezierCurveTo(0.2, 0.5, 0.38, 0.45, 0.54, 0.45); s.bezierCurveTo(0.56, -0.05, 0.4, -0.45, 0, -0.68); s.bezierCurveTo(-0.4, -0.45, -0.56, -0.05, -0.54, 0.45); s.bezierCurveTo(-0.38, 0.45, -0.2, 0.5, 0, 0.62); const e = new THREE.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 5, curveSegments: 20 }); e.center(); return e; });
-  return <group {...p}><Bake k="shield"><mesh geometry={g} material={mat('#ffffff', { r: 0.3 })} castShadow /><mesh geometry={g} material={mat('#2fd48a', { r: 0.35 })} scale={[0.78, 0.78, 0.9]} position-z={0.05} /><group position={[-0.03, -0.1, 0.2]} rotation-z={0.8}><Box a={[0.09, 0.28, 0.08]} rd={0.035} m={mat('#fff')} position={[-0.17, 0.06, 0]} still /><Box a={[0.5, 0.09, 0.08]} rd={0.035} m={mat('#fff')} position={[0.04, -0.06, 0]} still /></group></Bake></group>;
+  return <group {...p}><Bake k={`shield${bad}`}><mesh geometry={g} material={mat('#ffffff', { r: 0.3 })} castShadow /><mesh geometry={g} material={mat(bad ? '#f0323c' : '#2fd48a', { r: 0.35 })} scale={[0.78, 0.78, 0.9]} position-z={0.05} />{bad ? <><Box a={[0.12, 0.42, 0.08]} rd={0.05} m={mat('#fff')} position={[0, 0.1, 0.2]} still /><Ball a={0.075} m={mat('#fff')} n={16} position={[0, -0.24, 0.2]} still /></> : <group position={[-0.03, -0.1, 0.2]} rotation-z={0.8}><Box a={[0.09, 0.28, 0.08]} rd={0.035} m={mat('#fff')} position={[-0.17, 0.06, 0]} still /><Box a={[0.5, 0.09, 0.08]} rd={0.035} m={mat('#fff')} position={[0.04, -0.06, 0]} still /></group>}</Bake></group>;
 }
 export { Coin };
 export const signTex = label;
